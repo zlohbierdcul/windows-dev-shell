@@ -53,12 +53,38 @@ Deine Aliase und dein Prompt sind **im Repo** (`config/bash/bashrc`, `config/sta
 - History: groß, ohne Duplikate, wird sofort geschrieben (mehrere Tabs teilen sie)
 - `EDITOR`/`VISUAL` = nvim, `less` als Pager
 - Aliase: `ls`/`grep` mit Farbe, `ll`/`la`/`l`, `lt` (eza-Baum), `..`/`...`, `vim` → nvim, `lg` → lazygit, `open .` → Explorer
+- Git-Kürzel (`gs`, `gco`, `gcm`, ...) mit Tab-Completion, siehe [Git-Kürzel](#git-kürzel)
 - Angular-CLI-Completion (`ng`): wird erst beim ersten `<Tab>` nach `ng` geladen, weil `ng completion script` Node startet (~1 s)
 - Integrationen:
   - **starship**: dein zweizeiliger Prompt (Benutzer, Host, Pfad, Branch, git-Status). Config: [`config/starship/starship.toml`](../config/starship/starship.toml)
   - **zoxide**: `z projektname` springt in häufig benutzte Ordner
   - **fzf**: `Ctrl+R` durchsucht die History, `Ctrl+T` fügt eine Datei ein, `Alt+C` wechselt in einen Ordner
 - Docker-Helfer: `docker` (ohne Pfadumschreibung), `docker-engine`, `dwsl` (siehe [05-docker.md](05-docker.md))
+
+### Git-Kürzel
+
+`<Tab>` ergänzt bei allen Kürzeln wie bei `git` selbst (Branches, Remotes, Dateien). Die Git-Completion stammt aus Git for Windows und wird beim ersten `<Tab>` geladen.
+
+| Kürzel | Befehl | | Kürzel | Befehl |
+|---|---|---|---|---|
+| `g` | `git` | | `gf` | `git fetch --prune` |
+| `gs` | `git status -sb` | | `gpl` | `git pull` |
+| `ga` | `git add` | | `gp` | `git push` |
+| `gaa` | `git add --all` | | `gpf` | `git push --force-with-lease` |
+| `gap` | `git add --patch` | | `gpu` | `git push -u origin HEAD` |
+| `gc` | `git commit` | | `grb` | `git rebase` |
+| `gcm` | `git commit -m` | | `grbi` | `git rebase -i` |
+| `gca` | `git commit --amend` | | `grbc` | `git rebase --continue` |
+| `gcan` | `git commit --amend --no-edit` | | `grba` | `git rebase --abort` |
+| `gco` | `git checkout` | | `gm` | `git merge` |
+| `gsw` | `git switch` | | `gcp` | `git cherry-pick` |
+| `gswc` | `git switch -c` | | `grs` | `git restore` |
+| `gb` | `git branch` | | `grss` | `git restore --staged` |
+| `gbd` | `git branch -d` | | `gst` | `git stash` |
+| `gd` | `git diff` | | `gstp` | `git stash pop` |
+| `gds` | `git diff --staged` | | `gl` | Log als Graph, letzte 20 Commits |
+
+`lg` startet lazygit.
 
 ### Optional: Projekt-Sprung `p` (`config/bash/projects.bash`)
 
