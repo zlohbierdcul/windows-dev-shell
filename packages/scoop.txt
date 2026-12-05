@@ -33,7 +33,8 @@ jq
 # Font with icons for prompt, eza and Neovim (Windows Terminal profile uses it).
 # Terminal: Windows Terminal (preinstalled on Windows 11). WezTerm is optional:
 # "scoop install extras/wezterm", then run install.ps1 again (docs/03-shell-und-terminal.md).
-nerd-fonts/FiraCode-NF
+# "if-font-missing:<prefix>": skip when a font file with that prefix is already installed.
+nerd-fonts/FiraCode-NF   if-font-missing:FiraCodeNerdFont
 
 # Docker CLI (the engine runs in a WSL2 distro, see docs/05-docker.md).
 # docker-compose and docker-buildx register themselves in ~/.docker/cli-plugins.

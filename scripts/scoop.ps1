@@ -19,6 +19,19 @@ function Install-Scoop {
     }
 }
 
+# Returns the first font file whose name starts with $Prefix in the per-user or the
+# system font folder, or $null. A font installed by hand (double-click, "Install")
+# is often read-only or held open by a running terminal; the nerd-fonts installer
+# script then fails with "access denied" when it copies over it.
+function Find-InstalledFont([string]$Prefix) {
+    foreach ($dir in @((Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'), (Join-Path $env:windir 'Fonts'))) {
+        $file = Get-ChildItem -LiteralPath $dir -Filter "$Prefix*" -File -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if ($file) { return $file.FullName }
+    }
+    return $null
+}
+
 function Test-ScoopApp([string]$Name) {
     Test-Path -LiteralPath (Join-Path (Get-ScoopRoot) "apps\$Name\current")
 }
@@ -46,10 +59,18 @@ function Install-ScoopPackages([string]$ListFile) {
         scoop install git | Out-Host
     }
 
-    # Entry format: "<bucket/>app [if-missing:<command>]"
+    # Entry format: "<bucket/>app [if-missing:<command>] [if-font-missing:<file prefix>]"
     $packages = @()
     foreach ($entry in (Read-PackageList $ListFile)) {
         $parts = $entry -split '\s+'
+        $fontCondition = $parts | Where-Object { $_ -like 'if-font-missing:*' } | Select-Object -First 1
+        if ($fontCondition -and -not (Test-ScoopApp $parts[0].Split('/')[-1])) {
+            $font = Find-InstalledFont $fontCondition.Substring('if-font-missing:'.Length)
+            if ($font) {
+                Write-Note "$($parts[0]): skipped, font already installed ($font)"
+                continue
+            }
+        }
         $condition = $parts | Where-Object { $_ -like 'if-missing:*' } | Select-Object -First 1
         if ($condition) {
             $command = $condition.Substring('if-missing:'.Length)
@@ -81,7 +102,14 @@ function Install-ScoopPackages([string]$ListFile) {
         for ($attempt = 1; $attempt -le 3; $attempt++) {
             Remove-FailedScoopApp $name
             Write-Note "Installing $package$(if ($attempt -gt 1) { " (attempt $attempt of 3)" })"
-            scoop install $package | Out-Host
+            # scoop runs in this session, so an error in an installer script throws here
+            # (ErrorActionPreference = Stop). Count it as a failed attempt instead of
+            # aborting the remaining packages.
+            try {
+                scoop install $package | Out-Host
+            } catch {
+                Write-Note "scoop install $package failed: $($_.Exception.Message)" Yellow
+            }
             if (Test-ScoopApp $name) { break }
             Start-Sleep -Seconds 3
         }
