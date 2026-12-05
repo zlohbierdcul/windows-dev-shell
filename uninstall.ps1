@@ -26,6 +26,7 @@ $RepoRoot = $PSScriptRoot
 $RepoRoot = Get-LongPath $RepoRoot
 . (Join-Path $RepoRoot 'scripts\configs.ps1')
 . (Join-Path $RepoRoot 'scripts\docker.ps1')
+Assert-NotPackaged
 
 Invoke-Step 'Bash config' {
     Remove-ManagedBlock (Join-Path $HOME '.bashrc')

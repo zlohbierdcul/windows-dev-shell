@@ -23,6 +23,30 @@ function Assert-NotAdmin {
     }
 }
 
+# Programs started from an MSIX-packaged app (e.g. a terminal inside the Claude or
+# another Store app) see a virtualized %LOCALAPPDATA%: what they create there lands in
+# the app's private Packages\<app>\LocalCache and is invisible to every other program.
+# The Neovim junction, Windows Terminal fragments etc. would then silently not work.
+# Child processes of such an app carry no package identity of their own, so the only
+# reliable test is to create a probe folder and see where it really ends up.
+function Assert-NotPackaged {
+    $probeName = 'windows-dev-shell-probe-' + [guid]::NewGuid().ToString('N')
+    $probe = Join-Path $env:LOCALAPPDATA $probeName
+    New-Item -ItemType Directory -Path $probe | Out-Null
+    try {
+        $redirected = Get-ChildItem -LiteralPath (Join-Path $env:LOCALAPPDATA 'Packages') -Directory -ErrorAction SilentlyContinue |
+            Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "LocalCache\Local\$probeName") } |
+            Select-Object -First 1
+    } finally {
+        Remove-Item -LiteralPath $probe -Force
+    }
+    if ($redirected) {
+        throw ("This PowerShell was started from the packaged app '$($redirected.Name)', which redirects changes " +
+            'under %LOCALAPPDATA% into its private folder - other programs (Neovim, Windows Terminal) would not ' +
+            'see them. Run the script from Windows Terminal or a PowerShell started from the Start menu.')
+    }
+}
+
 # Runs a native program, streams its output to the console and throws on a non-zero exit code.
 # With -AllowFailure the exit code is left in $LASTEXITCODE for the caller.
 function Invoke-Native {

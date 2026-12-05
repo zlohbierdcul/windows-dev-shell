@@ -17,6 +17,12 @@ Der Download von GitHub ist abgebrochen, meist wegen Proxy oder Virenscanner. Da
 **"Neovim is running" / "Der Prozess kann nicht auf die Datei zugreifen"**
 Eine vorhandene Neovim-Config ohne Git wird vor dem Verlinken ins Backup verschoben. Das geht nur, wenn kein Programm Dateien darin geöffnet hat. Schließe alle Neovim-Fenster und alle Terminals, Explorer-Fenster oder Claude-Code-Sitzungen, die in `%LOCALAPPDATA%\nvim` arbeiten, und führe das Skript erneut aus. Eine Config, die als eigenes Git-Repo vorliegt, wird nur mit `-ReplaceNvimConfig` verschoben.
 
+**"This PowerShell was started from the packaged app ..."**
+Das Skript läuft in einem Terminal, das zu einer Store-/MSIX-App gehört (z. B. das Terminal in der Claude-App). Solche Apps leiten Änderungen unter `%LOCALAPPDATA%` in ihren privaten Ordner `%LOCALAPPDATA%\Packages\<App>\LocalCache\Local` um. Die Neovim-Junction wäre dann nur innerhalb dieser App sichtbar, und nvim in Windows Terminal würde ohne Config starten. Starte das Skript aus Windows Terminal oder einer PowerShell aus dem Startmenü.
+
+**nvim startet ohne Config, obwohl `install.ps1` "Linked ..." gemeldet hat**
+Wahrscheinlich lief das Skript (vor dem Schutz oben) in einer App-Umgebung. Prüfen: `Get-ChildItem $env:LOCALAPPDATA\Packages\*\LocalCache\Local\nvim*`. Ein dort liegendes `nvim.bak-*` mit `Move-Item` aus Windows Terminal nach `%LOCALAPPDATA%` zurückholen, dann `.\install.ps1 -SkipScoop -SkipMsys2 -SkipDocker` aus Windows Terminal erneut ausführen.
+
 **Firmen-Proxy**
 Für PowerShell/Scoop: `scoop config proxy proxy.firma.de:8080`. Für MSYS2: `export http_proxy=... https_proxy=...` in `~/.bashrc.local`. Für apt in der Docker-Distro: `/etc/apt/apt.conf.d/proxy.conf`. Für dockerd (Image-Pulls): ein systemd-Drop-in mit `Environment=HTTPS_PROXY=...`.
 

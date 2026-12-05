@@ -55,6 +55,7 @@ $RepoRoot = Get-LongPath $RepoRoot
 . (Join-Path $RepoRoot 'scripts\docker.ps1')
 
 Assert-NotAdmin
+Assert-NotPackaged
 Write-Host "windows-dev-shell installer - repo: $RepoRoot" -ForegroundColor Cyan
 
 if (-not $SkipScoop) {

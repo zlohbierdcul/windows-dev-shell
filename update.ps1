@@ -27,6 +27,7 @@ $RepoRoot = Get-LongPath $RepoRoot
 . (Join-Path $RepoRoot 'scripts\docker.ps1')
 
 Assert-NotAdmin
+Assert-NotPackaged
 
 if (-not $SkipScoop) {
     Invoke-Step 'Scoop apps' {
