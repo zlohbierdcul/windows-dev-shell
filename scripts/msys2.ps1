@@ -70,6 +70,18 @@ function Install-Msys2([string]$Root, [string]$ListFile) {
     Invoke-Msys2 -Root $Root -Command 'pacman -Syuu --noconfirm'
 
     $packages = Read-PackageList $ListFile
-    Write-Note "Installing packages: $($packages -join ' ')"
-    Invoke-Msys2 -Root $Root -Command ('pacman -S --needed --noconfirm ' + ($packages -join ' '))
+    # Downloads from the mirrors sometimes break off right after the update: retry,
+    # refreshing the package databases first.
+    $install = 'pacman -S --needed --noconfirm ' + ($packages -join ' ')
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        Write-Note "Installing packages$(if ($attempt -gt 1) { " (attempt $attempt of 3)" }): $($packages -join ' ')"
+        Invoke-Msys2 -Root $Root -Command $install -AllowFailure
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -eq 0) { return }
+        if ($attempt -lt 3) {
+            Start-Sleep -Seconds 5
+            Invoke-Msys2 -Root $Root -Command 'pacman -Syy --noconfirm' -AllowFailure
+        }
+    }
+    throw "'$install' failed 3 times (last exit code $exitCode)"
 }
