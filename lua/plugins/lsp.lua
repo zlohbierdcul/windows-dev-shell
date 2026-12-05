@@ -77,6 +77,12 @@ return {
         filetypes = { "html", "htmlangular" },
       })
 
+      -- PowerShell-LSP: pwsh (PowerShell 7) nehmen, falls vorhanden, sonst Windows PowerShell 5.1.
+      -- Standard ist "pwsh"; fehlt das, liefert die Server-Config kein RPC und Neovim stürzt beim Öffnen von .ps1 ab.
+      vim.lsp.config("powershell_es", {
+        shell = vim.fn.executable("pwsh") == 1 and "pwsh" or "powershell.exe",
+      })
+
       require("mason-lspconfig").setup(opts)
 
       -- Fehleranzeige
