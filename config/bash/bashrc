@@ -125,3 +125,12 @@ fi
 if [[ -r ~/.bashrc.local ]]; then
   . ~/.bashrc.local
 fi
+
+# --- Optional modules (after the local overrides, which may configure them) -----------
+# Project jumper "p": only on machines that have the projects folder.
+PROJECTS_ROOT=${PROJECTS_ROOT:-/c/configuration-ide}
+if [[ -d $PROJECTS_ROOT ]]; then
+  . "$DEVSHELL_ROOT/config/bash/projects.bash"
+else
+  unset PROJECTS_ROOT
+fi
