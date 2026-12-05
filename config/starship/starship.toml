@@ -1,0 +1,41 @@
+# windows-dev-shell: starship prompt (https://starship.rs/config/)
+# Kept small on purpose: every module may start processes, and on Windows that costs time.
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false
+command_timeout = 800
+scan_timeout = 30
+
+format = """
+$directory\
+$git_branch\
+$git_state\
+$git_status\
+$docker_context\
+$java\
+$nodejs\
+$python\
+$cmd_duration\
+$line_break\
+$character"""
+
+[directory]
+truncation_length = 4
+truncate_to_repo = true
+
+[git_status]
+# git status is the most expensive module in large repositories.
+# If the prompt gets slow there: disabled = true
+ahead = "⇡${count}"
+behind = "⇣${count}"
+
+[docker_context]
+only_with_files = true
+
+[cmd_duration]
+min_time = 2000
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"

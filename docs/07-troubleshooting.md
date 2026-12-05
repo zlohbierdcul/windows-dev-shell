@@ -1,0 +1,64 @@
+# Troubleshooting
+
+## Installation
+
+**"running scripts is disabled on this system"**
+Execution Policy setzen: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Falls eine Richtlinie das verhindert: `powershell -ExecutionPolicy Bypass -File .\install.ps1`.
+
+**"Please run this script from a normal (non-elevated) PowerShell"**
+Scoop installiert pro Benutzer und verweigert Adminrechte. Starte eine normale PowerShell.
+
+**Ein Schritt schlägt fehl**
+Die übrigen Schritte laufen trotzdem weiter. Am Ende steht eine Zusammenfassung. Behebe den Fehler und führe `.\install.ps1` erneut aus. Mit `-Skip*` kannst du fertige Schritte überspringen.
+
+**Firmen-Proxy**
+Für PowerShell/Scoop: `scoop config proxy proxy.firma.de:8080`. Für MSYS2: `export http_proxy=... https_proxy=...` in `~/.bashrc.local`. Für apt in der Docker-Distro: `/etc/apt/apt.conf.d/proxy.conf`. Für dockerd (Image-Pulls): ein systemd-Drop-in mit `Environment=HTTPS_PROXY=...`.
+
+## Shell
+
+**Die Config wird nicht geladen (kein starship-Prompt)**
+- `cat ~/.bashrc`: Ist der Block `# >>> windows-dev-shell >>>` vorhanden?
+- `cat ~/.bash_profile`: Lädt die Datei `~/.bashrc`?
+- `echo $HOME` sollte `/c/Users/<name>` zeigen. Falls `/home/<name>`: In `C:\msys64\etc\nsswitch.conf` fehlt `db_home: windows`.
+
+**`$'\r': command not found`**
+Die Datei hat CRLF-Zeilenenden. Das Repo erzwingt LF per `.gitattributes`. Falls das Repo vorher mit `core.autocrlf=true` ausgecheckt war: `git rm --cached -r . && git reset --hard`.
+
+**Scoop-Tools werden nicht gefunden**
+Die Shell muss mit `MSYS2_PATH_TYPE=inherit` gestartet werden (WezTerm-Config / WT-Profil). Prüfen mit `echo $PATH | tr ':' '\n' | grep scoop`.
+
+**Falsches `find`/`sort` (Windows-Version)**
+Das passiert, wenn `/usr/bin` nicht vorne im PATH steht. Prüfen mit `type -a find`.
+
+**Umlaute/Zeichen kaputt in nativen Programmen**
+In `~/.bashrc.local`: `export LANG=de_DE.UTF-8`. Für Windows-weites UTF-8: Region → Administrative Einstellungen → "Beta: Unicode UTF-8 für weltweite Sprachunterstützung".
+
+## Docker
+
+**`docker version` zeigt keinen Server / "error during connect"**
+1. `docker-engine status`: Läuft die Distro? Läuft dockerd?
+2. `docker-engine start`
+3. `docker context show` sollte `wsl-engine` ausgeben, sonst `docker context use wsl-engine`.
+4. Daemon-Logs: `wsl -d docker-engine journalctl -u docker -n 50`
+
+**`wsl --install ... --name` unbekannt**
+WSL ist zu alt. `wsl --update` ausführen, danach `.\install.ps1 -SkipScoop -SkipMsys2 -SkipConfig`.
+
+**systemd läuft nicht in der Distro**
+`wsl -d docker-engine cat /etc/wsl.conf` muss `systemd = true` enthalten. Dann `wsl --terminate docker-engine` und erneut starten.
+
+**TLS-Fehler ("certificate signed by unknown authority", "bad certificate")**
+Die Zertifikate passen nicht mehr zusammen, z. B. nach einer neu erzeugten Distro. Dann neu ausrollen:
+```powershell
+wsl -d docker-engine -u root rm -rf /etc/docker/certs
+.\install.ps1 -SkipScoop -SkipMsys2 -SkipConfig
+```
+
+**Bind-Mount ist leer im Container**
+Der Pfad kam als Windows-Pfad oder falsch umgeschrieben an. In MSYS2: `docker run -v "$(pwd):/app" ...` (die docker-Funktion aus der bashrc muss aktiv sein: `type docker`). In PowerShell: `/c/...`-Pfade verwenden. Kontrolle: `dwsl ls /c/Users`.
+
+**Ports nicht erreichbar**
+Prüfe in `%USERPROFILE%\.wslconfig`, ob `localhostForwarding=false` gesetzt ist. Bei `networkingMode=mirrored` funktioniert localhost ebenfalls.
+
+**Distro stoppt nach kurzer Zeit**
+Der Keep-alive-Prozess fehlt. `docker-engine start` startet ihn. Für den Autostart prüfst du, ob `shell:startup` die Verknüpfung "windows-dev-shell docker engine" enthält.

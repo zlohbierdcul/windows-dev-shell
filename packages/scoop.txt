@@ -1,0 +1,35 @@
+# Native Windows programs, installed per user via Scoop.
+# One entry per line, "bucket/app" for apps outside the main bucket.
+# Native .exe builds are much faster than MSYS2 ports for anything that walks many
+# files (ripgrep, fd, git status in the prompt, ...).
+# git is installed only if no git is found (an existing Git for Windows is reused).
+
+# Editor
+neovim
+tree-sitter          # CLI for nvim-treesitter (parsers are compiled with gcc from MSYS2)
+nodejs-lts           # many LSP servers installed by Mason need node/npm
+
+# Search and navigation
+ripgrep
+fd
+fzf
+zoxide
+eza
+bat
+
+# Git and shell
+delta                # pager for git diff
+extras/lazygit
+starship             # prompt
+jq
+7zip
+
+# Terminal and font
+extras/wezterm
+nerd-fonts/JetBrainsMono-NF
+
+# Docker CLI (the engine runs in a WSL2 distro, see docs/05-docker.md).
+# docker-compose and docker-buildx register themselves in ~/.docker/cli-plugins.
+docker
+docker-compose
+docker-buildx

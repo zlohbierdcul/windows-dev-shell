@@ -1,0 +1,13 @@
+{
+  "profiles": [
+    {
+      "guid": "{4a6d6b3e-8f2b-4c1e-9b7a-3d5e2f1c0a91}",
+      "name": "MSYS2 UCRT64",
+      "commandline": "__MSYS2_ROOT__/usr/bin/env.exe MSYSTEM=UCRT64 CHERE_INVOKING=1 MSYS2_PATH_TYPE=inherit /usr/bin/bash --login",
+      "startingDirectory": "%USERPROFILE%",
+      "icon": "__MSYS2_ROOT__/ucrt64.ico",
+      "font": { "face": "JetBrainsMono Nerd Font" },
+      "colorScheme": "One Half Dark"
+    }
+  ]
+}

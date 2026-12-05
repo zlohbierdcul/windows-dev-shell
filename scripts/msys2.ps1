@@ -1,0 +1,70 @@
+# MSYS2 installation and configuration. Dot-source after lib.ps1.
+
+# Runs a command in an MSYS2 UCRT64 login shell (bash -lc). The command must not
+# contain double quotes (Windows PowerShell 5.1 mangles them for native programs).
+function Invoke-Msys2 {
+    param(
+        [Parameter(Mandatory)][string]$Root,
+        [Parameter(Mandatory)][string]$Command,
+        [switch]$AllowFailure
+    )
+    $vars = @{ MSYSTEM = 'UCRT64'; CHERE_INVOKING = '1'; MSYS2_PATH_TYPE = 'minimal' }
+    $saved = @{}
+    foreach ($key in $vars.Keys) {
+        $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+        [Environment]::SetEnvironmentVariable($key, $vars[$key], 'Process')
+    }
+    try {
+        Invoke-Native -FilePath (Join-Path $Root 'usr\bin\bash.exe') -ArgumentList @('-lc', $Command) -AllowFailure:$AllowFailure
+    } finally {
+        foreach ($key in $vars.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key], 'Process') }
+    }
+}
+
+# MSYS2 uses C:\msys64\home\<user> by default. 'db_home: windows' makes HOME the
+# Windows profile (C:\Users\<user>), so ~/.gitconfig, ~/.ssh, ~/.bashrc are shared
+# with Git for Windows and native tools.
+function Set-Msys2HomeToWindowsProfile([string]$Root) {
+    $file = Join-Path $Root 'etc\nsswitch.conf'
+    if (-not (Test-Path -LiteralPath $file)) { throw "$file not found" }
+    $text = Read-TextLf $file
+    if ($text -match '(?m)^db_home:\s*windows\s*$') {
+        Write-Note 'MSYS2 HOME already points to the Windows profile'
+        return
+    }
+    Copy-Item -LiteralPath $file -Destination "$file.orig" -Force
+    $new = [regex]::Replace($text, '(?m)^db_home:.*$', 'db_home: windows')
+    if ($new -eq $text) { $new = $text.TrimEnd("`n") + "`ndb_home: windows`n" }
+    [IO.File]::WriteAllText($file, $new, $script:Utf8NoBom)
+    Write-Note "Set 'db_home: windows' in $file (original saved as nsswitch.conf.orig)"
+}
+
+function Install-Msys2([string]$Root, [string]$ListFile) {
+    $bash = Join-Path $Root 'usr\bin\bash.exe'
+    if (Test-Path -LiteralPath $bash) {
+        Write-Note "MSYS2 found at $Root"
+    } else {
+        if ($Root -ne 'C:\msys64') {
+            throw "MSYS2 not found at $Root. Install it there yourself (https://www.msys2.org) or use the default C:\msys64."
+        }
+        Write-Note 'Installing MSYS2 via winget (may show a UAC prompt) ...'
+        Invoke-Native winget @('install', '--id', 'MSYS2.MSYS2', '--exact', '--source', 'winget',
+            '--accept-package-agreements', '--accept-source-agreements')
+        if (-not (Test-Path -LiteralPath $bash)) { throw "MSYS2 installation did not create $bash" }
+    }
+
+    Set-Msys2HomeToWindowsProfile $Root
+
+    Write-Note 'First start (initialises the pacman keyring if needed)'
+    Invoke-Msys2 -Root $Root -Command 'true'
+
+    # The first pass may update the MSYS2 core and then close all MSYS2 processes,
+    # which ends with a non-zero exit code. The second pass updates the rest.
+    Write-Note 'Updating MSYS2 (pacman -Syuu, two passes)'
+    Invoke-Msys2 -Root $Root -Command 'pacman -Syuu --noconfirm' -AllowFailure
+    Invoke-Msys2 -Root $Root -Command 'pacman -Syuu --noconfirm'
+
+    $packages = Read-PackageList $ListFile
+    Write-Note "Installing packages: $($packages -join ' ')"
+    Invoke-Msys2 -Root $Root -Command ('pacman -S --needed --noconfirm ' + ($packages -join ' '))
+}

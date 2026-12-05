@@ -1,0 +1,24 @@
+# MSYS2 packages (pacman). Environment: UCRT64.
+# Unix userland: coreutils, sed, awk, grep, find, ... are part of the MSYS2 base.
+# Tools that walk many files (rg, fd, ...) come from Scoop as native builds instead.
+
+# Shell
+bash-completion
+man-db
+less
+tree
+which
+procps-ng
+psmisc
+
+# File and text tools
+diffutils
+patch
+rsync
+unzip
+zip
+openssh
+
+# Build tools
+make
+mingw-w64-ucrt-x86_64-gcc      # native C compiler, e.g. for nvim-treesitter parsers
