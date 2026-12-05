@@ -41,3 +41,7 @@ nerd-fonts/FiraCode-NF   if-font-missing:FiraCodeNerdFont
 docker
 docker-compose
 docker-buildx
+lazydocker           # terminal UI for containers, logs, compose projects (like lazygit)
+# Stores "docker login" credentials in the Windows Credential Manager; docker.exe calls it
+# for every pull when ~/.docker/config.json says "credsStore": "wincred" (no bucket has it).
+scoop-manifests/docker-credential-wincred.json

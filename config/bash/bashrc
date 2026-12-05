@@ -147,6 +147,19 @@ docker-engine() {
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$DEVSHELL_ROOT/scripts/docker-engine.ps1")" "$@"
 }
 
+# lazydocker reads the address from the docker context but not its TLS certificates
+# ("Client sent an HTTP request to an HTTPS server"), so it gets the engine via the
+# standard variables - only for lazydocker; docker.exe keeps using the context.
+lazydocker() {
+  if [[ -n $DOCKER_HOST ]]; then
+    command lazydocker "$@"
+  else
+    DOCKER_HOST=tcp://127.0.0.1:2376 DOCKER_TLS_VERIFY=1 \
+      DOCKER_CERT_PATH="$(cygpath -w "$HOME/.docker/wsl-engine")" command lazydocker "$@"
+  fi
+}
+alias lzd='lazydocker'   # not "ld": that is the linker of the gcc toolchain
+
 # Run a command inside the Docker distro in the current directory, e.g.
 #   dwsl docker compose up        (compose with plain Linux paths)
 #   dwsl bash                     (shell in the distro)

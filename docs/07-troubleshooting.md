@@ -54,6 +54,12 @@ In `~/.bashrc.local`: `export LANG=de_DE.UTF-8`. Für Windows-weites UTF-8: Regi
 3. `docker context show` sollte `wsl-engine` ausgeben, sonst `docker context use wsl-engine`.
 4. Daemon-Logs: `wsl -d docker-engine journalctl -u docker -n 50`
 
+**`error getting credentials - err: exec: "docker-credential-wincred": executable file not found`**
+In `~/.docker/config.json` steht `"credsStore": "wincred"` (oft ein Rest von Docker Desktop oder Rancher Desktop). docker.exe fragt dann bei jedem Pull diesen Helfer nach Zugangsdaten. `install.ps1` installiert ihn über `packages/scoop-manifests/docker-credential-wincred.json`; einzeln nachinstallieren: `scoop install $HOME\windows-dev-shell\packages\scoop-manifests\docker-credential-wincred.json`, danach ein neues Terminal öffnen. `docker login` speichert Zugangsdaten damit in der Windows-Anmeldeinformationsverwaltung statt im Klartext in `config.json`.
+
+**lazydocker: "Client sent an HTTP request to an HTTPS server"**
+lazydocker übernimmt aus dem docker context keine TLS-Zertifikate. Aus der MSYS2-Shell über `lazydocker`/`lzd` starten (die bashrc-Funktion setzt die Variablen), siehe [05-docker.md](05-docker.md#überblick-lazydocker).
+
 **`wsl --install ... --name` unbekannt**
 WSL ist zu alt. `wsl --update` ausführen, danach `.\install.ps1 -SkipScoop -SkipMsys2 -SkipConfig`.
 

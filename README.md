@@ -5,7 +5,7 @@ Eine möglichst Unix-nahe Entwicklungsumgebung auf Windows, **ohne** die Projekt
 | Baustein | Lösung |
 |---|---|
 | Shell | **MSYS2 (UCRT64)** mit bash, coreutils, pacman und gcc. HOME ist das Windows-Profil. |
-| CLI-Tools | Native Windows-Builds per **Scoop**: ripgrep, fd, fzf, eza, bat, zoxide, delta, lazygit, starship |
+| CLI-Tools | Native Windows-Builds per **Scoop**: ripgrep, fd, fzf, eza, bat, zoxide, delta, lazygit, lazydocker, starship |
 | Editor | **Neovim** nativ für Windows, mit tree-sitter-CLI und Node für LSP-Server |
 | Terminal | **Windows Terminal** mit dem Profil "MSYS2 UCRT64" als Standard. WezTerm ist optional. |
 | Docker | **Docker Engine in einer eigenen WSL2-Distro**. `docker.exe` läuft nativ unter Windows und ist per TLS auf `127.0.0.1:2376` verbunden. |

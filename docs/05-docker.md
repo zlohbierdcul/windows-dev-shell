@@ -5,6 +5,8 @@
 | Teil | Wo | Herkunft |
 |---|---|---|
 | `docker.exe`, `docker compose`, `docker buildx` | Windows, nativ | Scoop (`docker`, `docker-compose`, `docker-buildx`) |
+| `lazydocker` (Oberfläche im Terminal) | Windows, nativ | Scoop (`lazydocker`) |
+| `docker-credential-wincred` (`docker login` → Windows-Anmeldeinformationsverwaltung) | Windows, nativ | Scoop-Manifest im Repo: `packages/scoop-manifests/` |
 | `dockerd`, `containerd` | WSL2-Distro `docker-engine` (Ubuntu 24.04), gestartet von systemd | apt-Repo von download.docker.com |
 | Verbindung | `tcp://127.0.0.1:2376`, gegenseitiges TLS | docker context `wsl-engine` |
 | Client-Zertifikate | `~\.docker\wsl-engine\{ca,cert,key}.pem` | erzeugt in der Distro unter `/etc/docker/certs` |
@@ -94,6 +96,15 @@ dwsl bash                     # Shell in der Distro
 ### Ports
 
 Veröffentlichte Ports (`-p 8080:80`) sind unter Windows als `localhost:8080` erreichbar. Das übernimmt die localhost-Weiterleitung von WSL.
+
+### Überblick: lazydocker
+
+Statt der Oberfläche von Docker Desktop: `lazydocker` im Terminal (im Stil von lazygit). Es zeigt Container, Compose-Projekte, Images und Volumes mit Logs, CPU/RAM und Konfiguration, und startet, stoppt, löscht oder öffnet eine Shell im Container per Taste (`?` zeigt alle Tasten).
+
+- Start mit `lazydocker` oder kurz `lzd` aus der MSYS2-Shell. Läuft die Engine nicht: `docker-engine start`.
+- lazydocker übernimmt aus dem docker context nur die Adresse, nicht die TLS-Zertifikate (Fehler *"Client sent an HTTP request to an HTTPS server"*). Die bashrc startet es deshalb über eine Funktion, die nur für lazydocker `DOCKER_HOST`, `DOCKER_TLS_VERIFY` und `DOCKER_CERT_PATH` setzt; `docker.exe` nutzt weiter den context. Aus PowerShell: `$env:DOCKER_HOST='tcp://127.0.0.1:2376'; $env:DOCKER_TLS_VERIFY='1'; $env:DOCKER_CERT_PATH="$HOME\.docker\wsl-engine"; lazydocker`.
+- In einem Ordner mit Compose-Datei gestartet, zeigt es dieses Compose-Projekt zuerst.
+- Compose-Aktionen laufen über `docker compose`, mit demselben Projektnamen wie auf der Kommandozeile.
 
 ## Ressourcen
 

@@ -32,6 +32,13 @@ function Find-InstalledFont([string]$Prefix) {
     return $null
 }
 
+# App name of a list entry: 'extras/lazygit' -> 'lazygit',
+# '...\scoop-manifests\docker-credential-wincred.json' -> 'docker-credential-wincred'.
+function Get-ScoopAppName([string]$Package) {
+    if ($Package -like '*.json') { return [IO.Path]::GetFileNameWithoutExtension($Package) }
+    return $Package.Split('/')[-1]
+}
+
 function Test-ScoopApp([string]$Name) {
     Test-Path -LiteralPath (Join-Path (Get-ScoopRoot) "apps\$Name\current")
 }
@@ -48,7 +55,9 @@ function Remove-FailedScoopApp([string]$Name) {
 }
 
 # Installs every entry of the package list. Entries look like 'ripgrep' or 'extras/lazygit';
-# missing buckets are added automatically. Already installed apps are skipped
+# missing buckets are added automatically. An entry ending in .json is a Scoop manifest
+# in this repo, relative to the list file (for apps no bucket provides).
+# Already installed apps are skipped
 # (upgrades are done by update.ps1).
 function Install-ScoopPackages([string]$ListFile) {
     Install-Scoop
@@ -63,8 +72,11 @@ function Install-ScoopPackages([string]$ListFile) {
     $packages = @()
     foreach ($entry in (Read-PackageList $ListFile)) {
         $parts = $entry -split '\s+'
+        if ($parts[0] -like '*.json') {
+            $parts[0] = Join-Path (Split-Path -Parent $ListFile) $parts[0]
+        }
         $fontCondition = $parts | Where-Object { $_ -like 'if-font-missing:*' } | Select-Object -First 1
-        if ($fontCondition -and -not (Test-ScoopApp $parts[0].Split('/')[-1])) {
+        if ($fontCondition -and -not (Test-ScoopApp (Get-ScoopAppName $parts[0]))) {
             $font = Find-InstalledFont $fontCondition.Substring('if-font-missing:'.Length)
             if ($font) {
                 Write-Note "$($parts[0]): skipped, font already installed ($font)"
@@ -77,14 +89,14 @@ function Install-ScoopPackages([string]$ListFile) {
             $found = Get-Command $command -CommandType Application -ErrorAction SilentlyContinue |
                 Where-Object { $_.Source -notlike '*\WindowsApps\*' } |   # Store "python" alias is no real install
                 Select-Object -First 1
-            if ($found -and -not (Test-ScoopApp $parts[0].Split('/')[-1])) {
+            if ($found -and -not (Test-ScoopApp (Get-ScoopAppName $parts[0]))) {
                 Write-Note "$($parts[0]): skipped, '$command' already present ($($found.Source))"
                 continue
             }
         }
         $packages += $parts[0]
     }
-    $buckets = @($packages | Where-Object { $_ -like '*/*' } | ForEach-Object { $_.Split('/')[0] } | Sort-Object -Unique)
+    $buckets = @($packages | Where-Object { $_ -like '*/*' -and $_ -notlike '*.json' } | ForEach-Object { $_.Split('/')[0] } | Sort-Object -Unique)
     foreach ($bucket in $buckets) {
         if (Test-Path -LiteralPath (Join-Path (Get-ScoopRoot) "buckets\$bucket")) { continue }
         Write-Note "Adding scoop bucket '$bucket'"
@@ -93,7 +105,7 @@ function Install-ScoopPackages([string]$ListFile) {
 
     $failed = @()
     foreach ($package in $packages) {
-        $name = $package.Split('/')[-1]
+        $name = Get-ScoopAppName $package
         if (Test-ScoopApp $name) {
             Write-Note "$name is already installed"
             continue

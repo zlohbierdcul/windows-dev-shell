@@ -22,6 +22,8 @@ Das Skript läuft als **normaler Benutzer**. Schritte, die Adminrechte brauchen 
 - Installiert git nur, wenn keines gefunden wird. Ein vorhandenes Git for Windows wird weiterverwendet.
 - Fügt fehlende Buckets hinzu (`extras`, `nerd-fonts`) und installiert alle Einträge.
 - `docker-compose` und `docker-buildx` legen sich selbst als CLI-Plugins in `~\.docker\cli-plugins` ab.
+- Einträge mit Zusatz `if-missing:<befehl>` (bzw. `if-font-missing:<präfix>`) werden übersprungen, wenn das Programm (die Schrift) schon anderweitig installiert ist.
+- Einträge, die auf `.json` enden, sind Scoop-Manifeste im Repo (`packages/scoop-manifests/`) für Programme, die in keinem Bucket stehen, z. B. `docker-credential-wincred`. `update.ps1` aktualisiert sie wie alle anderen, sobald das Manifest per `git pull` eine neue Version hat.
 
 ### 2. MSYS2 (`packages/msys2.txt`)
 
