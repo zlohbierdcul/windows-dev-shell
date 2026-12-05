@@ -5,44 +5,45 @@ Projektsuche, Git (Diff-Ansicht, Lazygit, Blame), Debugger, Terminal und austaus
 Alle Tastenkürzel stehen in [CHEATSHEET.md](CHEATSHEET.md). In Neovim findest du die Konfigurationsdateien
 (auch das Cheat Sheet) mit `Leertaste f c`, alle Kürzel durchsuchbar mit `Leertaste s k`.
 
-## Auf einem neuen Rechner einrichten (Windows)
+## Installation
 
-```powershell
-git clone <REPO-URL> "$env:LOCALAPPDATA\nvim"
-& "$env:LOCALAPPDATA\nvim\install.ps1"
-```
+Diese Config ist Teil von **windows-dev-shell** und wird von dessen `install.ps1` eingerichtet.
+`%LOCALAPPDATA%\nvim` ist eine Verknüpfung (Junction) auf diesen Ordner `config/nvim`.
+Der Installer bringt alles mit, was die Config braucht (siehe `packages/scoop.txt`):
+Neovim, Node.js, ripgrep, fd, lazygit, Python, Java 21, zig als C-Compiler für Treesitter,
+die tree-sitter-CLI und die FiraCode Nerd Font. Danach holt er alle Plugins in **genau den
+Versionen aus `lazy-lock.json`**.
 
-`install.ps1` installiert per winget, was fehlt: Neovim, Git, Node.js, ripgrep, fd, lazygit, Python,
-Java 21, einen C-Compiler (zig, falls keine Visual Studio Build Tools da sind), eine Nerd Font und
-die tree-sitter-CLI. Danach holt es alle Plugins in **genau den Versionen aus `lazy-lock.json`**.
+Language Server, Formatter und Debugger (Mason) installieren sich beim ersten `nvim`-Start
+selbst, das dauert ein paar Minuten (`:Mason` zeigt den Fortschritt).
 
-Danach:
+Am besten startest du `nvim` aus der MSYS2-Shell (Windows-Terminal-Profil "MSYS2 UCRT64"):
+`:!`-Befehle und das integrierte Terminal (`Ctrl+\`) nutzen dann die MSYS2-bash. Aus der
+Git Bash gestartet wird deren bash verwendet, sonst PowerShell (siehe `lua/config/options.lua`).
 
-1. Im Terminal eine Nerd Font als Schrift wählen (Windows Terminal: Einstellungen → Profil → Darstellung).
-2. `nvim` starten. Language Server, Formatter und Debugger (Mason) installieren sich beim ersten
-   Start selbst, das dauert ein paar Minuten (`:Mason` zeigt den Fortschritt).
-
-Linux/macOS: Das Repo nach `~/.config/nvim` klonen und die Programme oben mit dem Paketmanager
-installieren. Ein paar Stellen sind auf Windows zugeschnitten (Pfad zur Git Bash und zum
-Python-Debugger in `lua/config/options.lua` und `lua/plugins/debug.lua`).
+Linux/macOS: Den Ordner nach `~/.config/nvim` kopieren oder verlinken und die Programme oben
+mit dem Paketmanager installieren. Der Python-Debugger-Pfad in `lua/plugins/debug.lua` ist auf
+Windows zugeschnitten.
 
 ## Änderungen zwischen Rechnern abgleichen
 
+Die Config wird im Repo windows-dev-shell gepflegt:
+
 ```powershell
-cd "$env:LOCALAPPDATA\nvim"
-git pull                      # Änderungen holen
-nvim --headless "+Lazy! restore" +qa   # Plugins auf den Stand von lazy-lock.json bringen
+cd $HOME\windows-dev-shell
+git pull                                 # Änderungen holen
+nvim --headless "+Lazy! restore" +qa     # Plugins auf den Stand von lazy-lock.json bringen
 ```
 
-Plugins aktualisiert (`:Lazy` → `U`)? Dann `lazy-lock.json` mit committen, damit der andere
-Rechner dieselben Versionen bekommt.
+Plugins aktualisiert (`:Lazy` → `U`)? Dann `config/nvim/lazy-lock.json` mit committen, damit
+der andere Rechner dieselben Versionen bekommt.
 
 ## Aufbau
 
 | Datei | Inhalt |
 |---|---|
 | `init.lua` | Einstieg |
-| `lua/config/options.lua` | Grundeinstellungen (Zeilennummern, Maus, Zwischenablage, Shell) |
+| `lua/config/options.lua` | Grundeinstellungen (Zeilennummern, Maus, Zwischenablage, Shell: MSYS2-/Git-bash oder PowerShell) |
 | `lua/config/keymaps.lua` | Allgemeine Tastenkürzel |
 | `lua/config/theme.lua` | Merkt sich das gewählte Theme |
 | `lua/plugins/lsp.lua` | Language Server und Autovervollständigung |

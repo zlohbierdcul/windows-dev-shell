@@ -56,22 +56,37 @@ vim.g.loaded_netrwPlugin = 1
 -- Umschalten mit <leader>uf
 vim.g.autoformat = false
 
--- Aus der Git Bash gestartet steht $SHELL auf "/usr/bin/bash". Diesen Pfad kann Windows nicht
--- starten, dann brechen Terminal, :!-Befehle und Plugins ab. In dem Fall cmd.exe verwenden.
-if vim.fn.has("win32") == 1 and vim.fn.executable(vim.o.shell) == 0 then
-  vim.o.shell = "cmd.exe"
-  vim.o.shellcmdflag = "/s /c"
-  vim.o.shellquote = ""
-  vim.o.shellxquote = '"'
-  vim.o.shellpipe = ">%s 2>&1"
-  vim.o.shellredir = ">%s 2>&1"
+-- Shell für :!-Befehle, system() und das integrierte Terminal (Ctrl+\):
+-- Aus MSYS2 oder der Git Bash gestartet ($MSYSTEM gesetzt) -> genau diese bash
+-- (MSYS2: C:\msys64\usr\bin\bash.exe, Git Bash: C:\Program Files\Git\usr\bin\bash.exe).
+-- System32\bash.exe ist der WSL-Starter und wird nie genommen.
+local function msys_bash()
+  if vim.fn.has("win32") == 0 or not vim.env.MSYSTEM then return nil end
+  local bash = vim.fn.exepath("bash")
+  if bash == "" or bash:lower():find("system32", 1, true) then return nil end
+  return bash
 end
 
--- Shell für das integrierte Terminal (Ctrl+\):
--- aus der Git Bash gestartet -> Git Bash, sonst PowerShell
-local git_bash = "C:/Program Files/Git/bin/bash.exe"
-if vim.env.MSYSTEM and vim.fn.executable(git_bash) == 1 then
-  vim.g.term_shell = { git_bash, "--login", "-i" }
+local bash = msys_bash()
+if bash then
+  vim.o.shell = '"' .. bash .. '"'   -- in Anführungszeichen: Pfad kann Leerzeichen enthalten
+  vim.o.shellcmdflag = "-c"
+  vim.o.shellquote = ""
+  vim.o.shellxquote = ""
+  vim.o.shellredir = '>"%s" 2>&1'    -- Temp-Dateien sind Windows-Pfade mit Backslashes
+  vim.o.shellpipe = '2>&1 | tee "%s"'
+  vim.o.shelltemp = false            -- Filter (:%!cmd) über Pipes statt Temp-Dateien
+  vim.g.term_shell = { bash, "--login", "-i" }
 else
+  -- $SHELL kann auf "/usr/bin/bash" stehen, den Windows nicht starten kann. Dann brechen
+  -- Terminal, :!-Befehle und Plugins ab, deshalb in dem Fall cmd.exe verwenden.
+  if vim.fn.has("win32") == 1 and vim.fn.executable(vim.o.shell) == 0 then
+    vim.o.shell = "cmd.exe"
+    vim.o.shellcmdflag = "/s /c"
+    vim.o.shellquote = ""
+    vim.o.shellxquote = '"'
+    vim.o.shellpipe = ">%s 2>&1"
+    vim.o.shellredir = ">%s 2>&1"
+  end
   vim.g.term_shell = { vim.fn.executable("pwsh") == 1 and "pwsh" or "powershell", "-NoLogo" }
 end

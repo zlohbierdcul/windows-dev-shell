@@ -46,7 +46,23 @@ function Install-ScoopPackages([string]$ListFile) {
         scoop install git | Out-Host
     }
 
-    $packages = Read-PackageList $ListFile
+    # Entry format: "<bucket/>app [if-missing:<command>]"
+    $packages = @()
+    foreach ($entry in (Read-PackageList $ListFile)) {
+        $parts = $entry -split '\s+'
+        $condition = $parts | Where-Object { $_ -like 'if-missing:*' } | Select-Object -First 1
+        if ($condition) {
+            $command = $condition.Substring('if-missing:'.Length)
+            $found = Get-Command $command -CommandType Application -ErrorAction SilentlyContinue |
+                Where-Object { $_.Source -notlike '*\WindowsApps\*' } |   # Store "python" alias is no real install
+                Select-Object -First 1
+            if ($found -and -not (Test-ScoopApp $parts[0].Split('/')[-1])) {
+                Write-Note "$($parts[0]): skipped, '$command' already present ($($found.Source))"
+                continue
+            }
+        }
+        $packages += $parts[0]
+    }
     $buckets = @($packages | Where-Object { $_ -like '*/*' } | ForEach-Object { $_.Split('/')[0] } | Sort-Object -Unique)
     foreach ($bucket in $buckets) {
         if (Test-Path -LiteralPath (Join-Path (Get-ScoopRoot) "buckets\$bucket")) { continue }

@@ -4,10 +4,16 @@
 # files (ripgrep, fd, git status in the prompt, ...).
 # git is installed only if no git is found (an existing Git for Windows is reused).
 
-# Editor
+# Optional suffix "if-missing:<command>": skip the app when <command> is already
+# available (e.g. installed by an MSI/winget), to avoid two copies of big runtimes.
+
+# Editor and what the Neovim config (config/nvim) needs
 neovim
-tree-sitter          # CLI for nvim-treesitter (parsers are compiled with gcc from MSYS2)
-nodejs-lts           # many LSP servers installed by Mason need node/npm
+tree-sitter                              # CLI for nvim-treesitter (main branch)
+zig            if-missing:zig            # C compiler for Treesitter parsers (also outside MSYS2)
+nodejs-lts                               # LSP servers (Mason), JS debugger
+python         if-missing:python         # Python debugger (debugpy), Python tooling
+java/temurin21-jdk  if-missing:java      # Java 21 for the Java language server (jdtls)
 
 # Search and navigation
 ripgrep

@@ -4,55 +4,74 @@ Neovim läuft als **natives Windows-Programm** (Scoop). Es greift direkt auf NTF
 
 ## Config
 
-- Ort: `%LOCALAPPDATA%\nvim` (= `~/AppData/Local/nvim`)
-- **Ist dort schon eine Config als Git-Repo, bleibt sie unangetastet.** Das Skript ersetzt nie eine Config, die du selbst per Git pflegst.
-- Eigene Config auf einem neuen Rechner: `.\install.ps1 -NvimConfigRepo <git-url>` klont sie nach `%LOCALAPPDATA%\nvim`.
-- Ohne eigene Config wird eine Junction auf [`config/nvim`](../config/nvim/init.lua) angelegt. Das ist eine **bewusst minimale** Starter-Config mit Optionen, Clipboard, MSYS2-Shell-Integration und ein paar Keymaps, aber ohne Plugins. Eine vorhandene Config ohne Git wird vorher nach `nvim.bak-<Zeitstempel>` verschoben.
+Die Neovim-Config liegt **in diesem Repo** unter [`config/nvim`](../config/nvim/README.md) (mit ihrer Git-Historie, per `git subtree` übernommen). Es ist eine vollständige IDE-Config: LSP + Autovervollständigung, Dateibaum, Tabs, Suche, Git, Debugger, Themes. Alle Kürzel stehen in [`config/nvim/CHEATSHEET.md`](../config/nvim/CHEATSHEET.md).
 
-### MSYS2-Shell-Integration in eine eigene Config übernehmen
+Was `install.ps1` damit macht:
 
-Damit `:!cmd`, `:terminal` und Filter in deiner eigenen Config die MSYS2-bash nutzen, kopierst du diesen Block, z. B. nach `lua/config/options.lua`:
+1. `%LOCALAPPDATA%\nvim` wird eine **Junction** auf `config/nvim`. Es wird nichts kopiert: Änderungen an der Config sind sofort Änderungen im Repo.
+2. Eine vorhandene Config wird vorher nach `nvim.bak-<Zeitstempel>` verschoben, nie gelöscht.
+3. Danach installiert `nvim --headless "+Lazy! restore" +qa` alle Plugins in **genau den Versionen aus `lazy-lock.json`**.
+4. Language Server, Formatter und Debugger (Mason) installieren sich beim ersten `nvim`-Start (`:Mason` zeigt den Fortschritt).
 
-```lua
-if vim.fn.has('win32') == 1 and vim.env.MSYSTEM then
-  local bash = vim.fn.exepath('bash')
-  if bash ~= '' and not bash:lower():find('system32', 1, true) then
-    vim.o.shell = '"' .. bash .. '"'   -- quoted: path may contain spaces
-    vim.o.shellcmdflag = '-c'
-    vim.o.shellquote = ''
-    vim.o.shellxquote = ''
-    vim.o.shellredir = '>"%s" 2>&1'    -- temp files are Windows paths with backslashes
-    vim.o.shellpipe = '2>&1 | tee "%s"'
-    vim.o.shelltemp = false            -- filters (:%!cmd) via pipes
-  end
-end
+Sonderfälle:
+
+| Situation | Verhalten |
+|---|---|
+| `%LOCALAPPDATA%\nvim` ist ein eigenes Git-Repo | Bleibt unangetastet. Mit `.\install.ps1 -ReplaceNvimConfig` wird es gesichert und durch die Junction ersetzt. |
+| Neovim läuft | Der Schritt bricht mit Hinweis ab (offene Dateien verhindern das Verschieben). nvim schließen, Installer erneut starten. |
+| Eigene Config aus einem anderen Repo | `.\install.ps1 -NvimConfigRepo <git-url>` klont sie statt der Junction. |
+
+### Änderungen zwischen Rechnern abgleichen
+
+```powershell
+cd $HOME\windows-dev-shell
+git pull
+nvim --headless "+Lazy! restore" +qa     # Plugins auf den Stand von lazy-lock.json
 ```
-- Für eine vollständige IDE-Config empfiehlt sich ein Fork von [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim): eine einzelne, gut kommentierte Datei mit lazy.nvim, Telescope, LSP über Mason, Treesitter und Autocompletion.
+
+Plugins aktualisiert (`:Lazy` → `U`)? Dann `config/nvim/lazy-lock.json` mit committen.
+
+## Was die Config braucht (kommt alles mit `install.ps1`)
+
+| Programm | Wofür | Quelle |
+|---|---|---|
+| `neovim`, `tree-sitter` | Editor, Treesitter-CLI (Branch `main` kompiliert Parser selbst) | Scoop |
+| `zig` | C-Compiler für Treesitter-Parser, auch außerhalb der MSYS2-Shell | Scoop (`if-missing:zig`) |
+| `nodejs-lts` | Mason (viele LSP-Server sind npm-Pakete) | Scoop |
+| `python` | Python-LSP/Debugger | Scoop (`if-missing:python`) |
+| `java/temurin21-jdk` | jdtls (Java-LSP) | Scoop (`if-missing:java`) |
+| `ripgrep`, `fd`, `lazygit` | Suche, Dateiauswahl, Git-UI | Scoop |
+| FiraCode Nerd Font | Icons | Scoop (`nerd-fonts`) |
+
+`if-missing:<befehl>` in `packages/scoop.txt` heißt: Das Paket wird übersprungen, wenn der Befehl schon anderweitig installiert ist (z. B. ein Python aus dem Installer von python.org). Der Store-Platzhalter `python.exe` aus `WindowsApps` zählt nicht.
+
+## Shell-Integration
+
+[`lua/config/options.lua`](../config/nvim/lua/config/options.lua) wählt die Shell für `:!cmd`, Filter (`:%!sort`), `system()` und das Terminal:
+
+- **nvim aus MSYS2 oder Git Bash gestartet** (`$MSYSTEM` gesetzt): die bash, die im PATH vorne steht, mit den nötigen Windows-Anpassungen (Pfad in Anführungszeichen, Umleitung in gequotete Temp-Dateien, `shelltemp=false`). `C:\Windows\System32\bash.exe` (WSL-Starter) wird nie genommen.
+- **Sonst** (Explorer, PowerShell): cmd.exe für `:!`, PowerShell im Terminal.
 
 ## Was unter Windows zu beachten ist
 
 | Thema | Lösung in diesem Setup |
 |---|---|
 | Clipboard | `win32yank.exe` ist bei Neovim für Windows dabei, `clipboard=unnamedplus` funktioniert direkt |
-| `:!cmd`, `:terminal`, `system()` | Wird nvim aus der MSYS2-Shell gestartet, nutzt es MSYS2-bash (siehe `init.lua`). Sonst bleibt cmd.exe aktiv. |
-| Treesitter-Parser | Brauchen einen C-Compiler und die `tree-sitter`-CLI: gcc kommt aus MSYS2 (`/ucrt64/bin`), die CLI aus Scoop. Deshalb **nvim aus der MSYS2-Shell starten**, damit gcc im PATH ist. |
-| LSP-Server (Mason) | Mason lädt Server herunter und braucht dafür je nach Server `node`/`npm` (Scoop: nodejs-lts), `unzip` und `tar`. Für Java (jdtls) ist ein JDK nötig, etwa per `scoop install temurin21-jdk` aus dem java-Bucket. |
-| Telescope/fzf-lua | Nutzen `rg` und `fd` (Scoop). Die Datei `config/ripgrep/ripgreprc` sorgt für `/` als Pfadtrenner. |
-| Zeilenenden | `fileformats=unix,dos`: Neue Dateien bekommen LF, CRLF-Dateien bleiben CRLF |
-| Nerd-Font-Icons | FiraCode Nerd Font ist installiert und im Windows-Terminal-Profil eingestellt |
+| Telescope/fzf-lua | Nutzen `rg` und `fd`. `config/ripgrep/ripgreprc` sorgt für `/` als Pfadtrenner |
+| Zeilenenden | Neue Dateien bekommen LF, CRLF-Dateien bleiben CRLF |
+| Nerd-Font-Icons | FiraCode Nerd Font ist im Windows-Terminal-Profil eingestellt |
+| Zwei nvim-Installationen | Steht `C:\Program Files\Neovim` (MSI) im PATH vor Scoop, startet die MSI-Version. `Get-Command nvim -All` zeigt beide; die MSI-Version bei Bedarf deinstallieren. |
 
 ## Gesundheitscheck
 
 ```
 :checkhealth
+:Lazy
+:Mason
 ```
 
-Typische Meldungen und was sie bedeuten:
+Typische Meldungen:
 
-- *"tree-sitter executable not found"*: Ist die Scoop-Installation durchgelaufen? (`tree-sitter --version`)
-- *"No C compiler found"*: nvim wurde nicht aus der MSYS2-Shell gestartet, oder `mingw-w64-ucrt-x86_64-gcc` fehlt.
-- *Python/Perl/Ruby provider*: sind optional und können ignoriert werden.
-
-## Alternativ: Neovim aus Windows Terminal oder dem Explorer
-
-Funktioniert ebenfalls, nur ohne MSYS2-PATH. Dann fehlt gcc für Treesitter-Parser, die noch nicht kompiliert sind. Bereits kompilierte Parser laufen weiter.
+- *"tree-sitter executable not found"*: `tree-sitter --version` prüfen (Scoop-Schritt durchgelaufen?).
+- *"No C compiler found"*: `zig version` prüfen; in der MSYS2-Shell geht auch gcc aus `/ucrt64/bin`.
+- *Perl/Ruby provider*: optional, kann ignoriert werden.

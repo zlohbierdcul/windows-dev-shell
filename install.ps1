@@ -32,6 +32,9 @@ param(
     # Clone this git repo as Neovim config instead of linking config\nvim.
     [string]$NvimConfigRepo,
 
+    # Replace an existing, separately git-managed Neovim config (kept as backup).
+    [switch]$ReplaceNvimConfig,
+
     [switch]$SkipScoop,
     [switch]$SkipMsys2,
     [switch]$SkipConfig,
@@ -68,7 +71,8 @@ if (-not $SkipMsys2) {
 
 if (-not $SkipConfig) {
     Invoke-Step 'Shell, editor and terminal config' {
-        Install-DevShellConfig -RepoRoot $RepoRoot -Msys2Root $Msys2Root -DockerDistro $DockerDistro -NvimConfigRepo $NvimConfigRepo
+        Install-DevShellConfig -RepoRoot $RepoRoot -Msys2Root $Msys2Root -DockerDistro $DockerDistro `
+            -NvimConfigRepo $NvimConfigRepo -ReplaceNvimConfig:$ReplaceNvimConfig
     }
 }
 

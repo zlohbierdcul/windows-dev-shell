@@ -94,8 +94,12 @@ function Backup-Path([string]$Path) {
     $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
     if (-not $item) { return }
     $newName = '{0}.bak-{1}' -f $item.Name, (Get-Date -Format 'yyyyMMdd-HHmmss')
+    $newPath = Join-Path (Split-Path -Parent $item.FullName) $newName
+    # A plain rename: all or nothing. (Rename-Item in PowerShell 5.1 falls back to
+    # copy + delete when a file is locked and can leave a half-copied backup.)
     try {
-        Rename-Item -LiteralPath $Path -NewName $newName
+        if ($item.PSIsContainer) { [IO.Directory]::Move($item.FullName, $newPath) }
+        else { [IO.File]::Move($item.FullName, $newPath) }
     } catch {
         throw ("Cannot move $Path to a backup: $($_.Exception.Message) " +
             'Close programs that use it (editor, terminal or Explorer window in that folder) and run the script again.')

@@ -15,7 +15,7 @@ Die übrigen Schritte laufen trotzdem weiter. Am Ende steht eine Zusammenfassung
 Der Download von GitHub ist abgebrochen, meist wegen Proxy oder Virenscanner. Das Skript versucht es bis zu dreimal und räumt halbe Installationen auf. Bleibt der Fehler, installierst du das Paket später einzeln nach: `scoop uninstall <app>; scoop install <app>`.
 
 **"Neovim is running" / "Der Prozess kann nicht auf die Datei zugreifen"**
-Eine vorhandene Neovim-Config ohne Git wird vor dem Verlinken ins Backup verschoben. Das geht nur, wenn kein Programm Dateien darin geöffnet hat. Schließe alle Neovim-Fenster und alle Terminals, Explorer-Fenster oder Claude-Code-Sitzungen, die in `%LOCALAPPDATA%\nvim` arbeiten, und führe das Skript erneut aus. Eine Config, die als Git-Repo vorliegt, wird nie verschoben.
+Eine vorhandene Neovim-Config ohne Git wird vor dem Verlinken ins Backup verschoben. Das geht nur, wenn kein Programm Dateien darin geöffnet hat. Schließe alle Neovim-Fenster und alle Terminals, Explorer-Fenster oder Claude-Code-Sitzungen, die in `%LOCALAPPDATA%\nvim` arbeiten, und führe das Skript erneut aus. Eine Config, die als eigenes Git-Repo vorliegt, wird nur mit `-ReplaceNvimConfig` verschoben.
 
 **Firmen-Proxy**
 Für PowerShell/Scoop: `scoop config proxy proxy.firma.de:8080`. Für MSYS2: `export http_proxy=... https_proxy=...` in `~/.bashrc.local`. Für apt in der Docker-Distro: `/etc/apt/apt.conf.d/proxy.conf`. Für dockerd (Image-Pulls): ein systemd-Drop-in mit `Environment=HTTPS_PROXY=...`.

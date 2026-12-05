@@ -42,32 +42,46 @@ function Assert-NvimNotRunning([string]$ConfigDir) {
     }
 }
 
-function Install-NvimConfig([string]$RepoRoot, [string]$ConfigRepo) {
+# Installs all plugins at exactly the versions pinned in lazy-lock.json.
+function Restore-NvimPlugins {
+    if (-not (Get-Command nvim -ErrorAction SilentlyContinue)) {
+        Write-Note 'nvim not found, skipping plugin installation' Yellow
+        return
+    }
+    Write-Note 'Neovim plugins: installing the versions from lazy-lock.json (first run takes a while) ...'
+    Invoke-Native nvim @('--headless', '+Lazy! restore', '+qa') -AllowFailure
+    if ($LASTEXITCODE -ne 0) {
+        Write-Note "Plugin installation ended with exit code $LASTEXITCODE - start nvim and check :Lazy" Yellow
+    }
+    Write-Note 'Language servers, formatters and debuggers (Mason) install on the first nvim start (:Mason)' DarkGray
+}
+
+function Install-NvimConfig([string]$RepoRoot, [string]$ConfigRepo, [switch]$Replace) {
     $target = Join-Path $env:LOCALAPPDATA 'nvim'
-
-    # A git checkout is a config that is maintained on its own: never replace it.
-    if (Test-Path -LiteralPath (Join-Path $target '.git')) {
-        Write-Note "$target is a git-managed Neovim config, leaving it alone"
-        Write-Note 'MSYS2 shell integration for it: see docs/04-neovim.md' DarkGray
-        return
-    }
-
-    if ($ConfigRepo) {
-        Assert-NvimNotRunning $target
-        Backup-Path $target
-        Invoke-Native git @('clone', $ConfigRepo, $target)
-        return
-    }
-
     $source = Join-Path $RepoRoot 'config\nvim'
+
     if (Test-JunctionTo -Path $target -Target $source) {
         Write-Note "$target already links to $source"
+        Restore-NvimPlugins
         return
     }
+
+    # A git checkout is a config that is maintained on its own: replace it only on request.
+    if (-not $Replace -and (Test-Path -LiteralPath (Join-Path $target '.git'))) {
+        Write-Note "$target is a separate git-managed Neovim config, leaving it alone" Yellow
+        Write-Note 'To use the config from this repo instead: install.ps1 -ReplaceNvimConfig (the old one is kept as backup)' Yellow
+        return
+    }
+
     Assert-NvimNotRunning $target
     Backup-Path $target
-    New-Item -ItemType Junction -Path $target -Target $source | Out-Null
-    Write-Note "Linked $target -> $source"
+    if ($ConfigRepo) {
+        Invoke-Native git @('clone', $ConfigRepo, $target)
+    } else {
+        New-Item -ItemType Junction -Path $target -Target $source | Out-Null
+        Write-Note "Linked $target -> $source"
+    }
+    Restore-NvimPlugins
 }
 
 $script:WtProfileGuid = '{4a6d6b3e-8f2b-4c1e-9b7a-3d5e2f1c0a91}'  # same as in the fragment JSON
@@ -127,12 +141,13 @@ function Install-DevShellConfig {
         [string]$RepoRoot,
         [string]$Msys2Root,
         [string]$DockerDistro,
-        [string]$NvimConfigRepo
+        [string]$NvimConfigRepo,
+        [switch]$ReplaceNvimConfig
     )
     Install-BashConfig -RepoRoot $RepoRoot
     Install-TerminalConfig -RepoRoot $RepoRoot -Msys2Root $Msys2Root
     Set-UserEnv 'DEVSHELL_MSYS2_ROOT' $Msys2Root
     Set-UserEnv 'DEVSHELL_DOCKER_DISTRO' $DockerDistro
     # Last: the only part that can fail because of a running program.
-    Install-NvimConfig -RepoRoot $RepoRoot -ConfigRepo $NvimConfigRepo
+    Install-NvimConfig -RepoRoot $RepoRoot -ConfigRepo $NvimConfigRepo -Replace:$ReplaceNvimConfig
 }

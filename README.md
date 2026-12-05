@@ -44,7 +44,7 @@ install.ps1 / update.ps1 / uninstall.ps1   Einstiegspunkte
 packages/scoop.txt                          native Windows-Tools (Scoop)
 packages/msys2.txt                          MSYS2-Pakete (pacman)
 config/bash/bashrc                          gemeinsame bash-Config (oben in ~/.bashrc geladen)
-config/nvim/                                Neovim-Starter-Config (Junction nach %LOCALAPPDATA%\nvim)
+config/nvim/                                deine Neovim-Config (Junction nach %LOCALAPPDATA%\nvim)
 config/windows-terminal/                    Profil "MSYS2 UCRT64" für Windows Terminal
 config/wezterm/wezterm.lua                  optional: WezTerm (über WEZTERM_CONFIG_FILE)
 config/starship/, config/ripgrep/           Prompt, ripgrep-Defaults

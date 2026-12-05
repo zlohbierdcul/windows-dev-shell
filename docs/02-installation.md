@@ -36,9 +36,9 @@ Es wird nichts kopiert. Alles zeigt in das Repo, deshalb genügt später ein `gi
 
 | Ziel | Mechanismus |
 |---|---|
-| `~/.bashrc` | Markierter Block (`# >>> windows-dev-shell >>>`) **ganz oben** lädt `config/bash/bashrc`. Der Rest der Datei bleibt unangetastet und wird danach ausgeführt, deine eigenen Einstellungen (Prompt, Aliase) gewinnen also. |
+| `~/.bashrc` | Markierter Block (`# >>> windows-dev-shell >>>`) **ganz oben** lädt `config/bash/bashrc` (deine Aliase, Angular-Completion, starship-Prompt aus `config/starship/starship.toml`). Der Rest der Datei bleibt unangetastet und wird danach ausgeführt; dort steht nur noch Rechnerspezifisches. |
 | `~/.bash_profile` | Block, der `~/.bashrc` lädt. Wird nur angelegt, wenn die Datei das nicht schon tut. |
-| `%LOCALAPPDATA%\nvim` | Eine vorhandene Config als Git-Repo bleibt unangetastet. Sonst `git clone` von `-NvimConfigRepo` oder Junction auf `config/nvim`. Eine vorhandene Config ohne Git wird vorher nach `nvim.bak-<Zeitstempel>` verschoben. |
+| `%LOCALAPPDATA%\nvim` | Junction auf `config/nvim` (deine Neovim-Config), danach `Lazy! restore` für die Plugins aus `lazy-lock.json`. Eine vorhandene Config wird vorher nach `nvim.bak-<Zeitstempel>` verschoben; ist sie ein eigenes Git-Repo, nur mit `-ReplaceNvimConfig`. Details: [04-neovim.md](04-neovim.md). |
 | Windows Terminal | Profil-Fragment in `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\windows-dev-shell\`. In `settings.json` wird nur `defaultProfile` auf dieses Profil gesetzt, vorher wird eine Sicherung `settings.json.bak-<Zeitstempel>` angelegt. |
 | WezTerm (optional) | Nur wenn installiert: Benutzervariable `WEZTERM_CONFIG_FILE` zeigt auf `config/wezterm/wezterm.lua` |
 | Variablen | `DEVSHELL_MSYS2_ROOT`, `DEVSHELL_DOCKER_DISTRO` |
@@ -62,7 +62,8 @@ Siehe [05-docker.md](05-docker.md) für die Details. Kurz:
 | `-Msys2Root` | `C:\msys64` | MSYS2-Installationsort |
 | `-DockerDistro` | `docker-engine` | Name der Docker-WSL-Distro |
 | `-DockerBaseDistro` | `Ubuntu-24.04` | Basis (`wsl --list --online`) |
-| `-NvimConfigRepo` | – | Eigene Neovim-Config klonen statt Starter-Config |
+| `-NvimConfigRepo` | – | Andere Neovim-Config klonen statt `config/nvim` zu verlinken |
+| `-ReplaceNvimConfig` | – | Eine vorhandene, per Git gepflegte Neovim-Config sichern und durch `config/nvim` ersetzen |
 | `-SkipScoop`, `-SkipMsys2`, `-SkipConfig`, `-SkipDocker` | – | Einzelne Schritte auslassen |
 | `-NoDockerAutostart` | – | Engine nicht bei der Anmeldung starten |
 

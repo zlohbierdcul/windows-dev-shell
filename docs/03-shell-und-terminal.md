@@ -46,20 +46,21 @@ Ladereihenfolge:
                                   └─ alles darunter: DEINE Einstellungen, die gewinnen
 ```
 
-Eigener Prompt, eigene Aliase usw. gehören also einfach **unter den Block** in `~/.bashrc`. Was du dort definierst, überschreibt die Defaults aus dem Repo. Setzt du z. B. `PROMPT_COMMAND` oder `PS1` selbst, ist dein Prompt aktiv und nicht starship.
+Deine Aliase und dein Prompt sind **im Repo** (`config/bash/bashrc`, `config/starship/starship.toml`) und kommen so auf jeden Rechner. Unter den Block in `~/.bashrc` gehört nur, was für diesen einen Rechner gilt; es überschreibt die Repo-Defaults. Setzt du dort `PROMPT_COMMAND` oder `PS1` selbst, ist dieser Prompt aktiv und nicht starship.
 
 ## Was `config/bash/bashrc` einrichtet
 
 - History: groß, ohne Duplikate, wird sofort geschrieben (mehrere Tabs teilen sie)
 - `EDITOR`/`VISUAL` = nvim, `less` als Pager
-- Aliase: `ls`/`ll`/`lt` (eza), `vim` → nvim, `lg` → lazygit, `open .` → Explorer
+- Aliase: `ls`/`grep` mit Farbe, `ll`/`la`/`l`, `lt` (eza-Baum), `..`/`...`, `vim` → nvim, `lg` → lazygit, `open .` → Explorer
+- Angular-CLI-Completion (`ng`): wird erst beim ersten `<Tab>` nach `ng` geladen, weil `ng completion script` Node startet (~1 s)
 - Integrationen:
-  - **starship**: Prompt mit git-Status und Laufzeit. Config: [`config/starship/starship.toml`](../config/starship/starship.toml)
+  - **starship**: dein zweizeiliger Prompt (Benutzer, Host, Pfad, Branch, git-Status). Config: [`config/starship/starship.toml`](../config/starship/starship.toml)
   - **zoxide**: `z projektname` springt in häufig benutzte Ordner
   - **fzf**: `Ctrl+R` durchsucht die History, `Ctrl+T` fügt eine Datei ein, `Alt+C` wechselt in einen Ordner
 - Docker-Helfer: `docker` (ohne Pfadumschreibung), `docker-engine`, `dwsl` (siehe [05-docker.md](05-docker.md))
 
-Persönliches gehört **unter den Block in `~/.bashrc`** (oder in `~/.bashrc.local`), nicht ins Repo.
+Was auf allen Rechnern gelten soll: in `config/bash/bashrc` ändern und committen. Was nur für einen Rechner gilt: unter den Block in `~/.bashrc` oder in `~/.bashrc.local`.
 
 ## Pfade zwischen MSYS2 und Windows
 
