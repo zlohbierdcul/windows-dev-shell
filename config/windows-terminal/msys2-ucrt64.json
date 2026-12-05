@@ -6,8 +6,7 @@
       "commandline": "__MSYS2_ROOT__/usr/bin/env.exe MSYSTEM=UCRT64 CHERE_INVOKING=1 MSYS2_PATH_TYPE=inherit /usr/bin/bash --login",
       "startingDirectory": "%USERPROFILE%",
       "icon": "__MSYS2_ROOT__/ucrt64.ico",
-      "font": { "face": "JetBrainsMono Nerd Font" },
-      "colorScheme": "One Half Dark"
+      "font": { "face": "FiraCode Nerd Font" }
     }
   ]
 }

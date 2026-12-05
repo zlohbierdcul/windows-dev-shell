@@ -23,7 +23,18 @@ function Test-ScoopApp([string]$Name) {
     Test-Path -LiteralPath (Join-Path (Get-ScoopRoot) "apps\$Name\current")
 }
 
-# Installs every entry of the package list. Entries look like 'ripgrep' or 'extras/wezterm';
+# A failed install leaves apps\<name>\<version> without 'current'; scoop then refuses
+# to install again until the app is uninstalled. Also drops partial downloads.
+function Remove-FailedScoopApp([string]$Name) {
+    $appDir = Join-Path (Get-ScoopRoot) "apps\$Name"
+    if ((Test-Path -LiteralPath $appDir) -and -not (Test-ScoopApp $Name)) {
+        Write-Note "Cleaning up failed previous install of $Name" Yellow
+        scoop uninstall $Name | Out-Host
+        scoop cache rm $Name | Out-Host
+    }
+}
+
+# Installs every entry of the package list. Entries look like 'ripgrep' or 'extras/lazygit';
 # missing buckets are added automatically. Already installed apps are skipped
 # (upgrades are done by update.ps1).
 function Install-ScoopPackages([string]$ListFile) {
@@ -50,9 +61,18 @@ function Install-ScoopPackages([string]$ListFile) {
             Write-Note "$name is already installed"
             continue
         }
-        Write-Note "Installing $package"
-        scoop install $package | Out-Host
-        if (-not (Test-ScoopApp $name)) { $failed += $package }
+        # Downloads from GitHub sometimes break off (proxy, flaky connection): retry.
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            Remove-FailedScoopApp $name
+            Write-Note "Installing $package$(if ($attempt -gt 1) { " (attempt $attempt of 3)" })"
+            scoop install $package | Out-Host
+            if (Test-ScoopApp $name) { break }
+            Start-Sleep -Seconds 3
+        }
+        if (-not (Test-ScoopApp $name)) {
+            Remove-FailedScoopApp $name
+            $failed += $package
+        }
     }
     Add-PathEntry (Join-Path (Get-ScoopRoot) 'shims')
     if ($failed.Count -gt 0) { throw "scoop could not install: $($failed -join ', ')" }

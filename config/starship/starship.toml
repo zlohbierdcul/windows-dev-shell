@@ -1,41 +1,68 @@
 # windows-dev-shell: starship prompt (https://starship.rs/config/)
-# Kept small on purpose: every module may start processes, and on Windows that costs time.
+#
+# Rebuild of the former bash prompt (build_prompt in ~/.bashrc):
+#
+#   ╭─⠇⠥⠉   user   host    ~/path 󰊢 branch [+!?$]
+#   ╰─❯
+#
+# One native starship.exe call per prompt instead of ~8 git/awk/grep processes,
+# which matters on Windows where every process start is expensive.
+# Colors are the same 256-color codes as before: green 35, cyan 43, blue 75, purple 135.
+# Nerd Font icons are written as \u escapes so the file stays readable in any editor.
 
 "$schema" = 'https://starship.rs/config-schema.json'
 
-add_newline = false
+add_newline = true      # empty line before every prompt (old PS1 started with \n)
 command_timeout = 800
 scan_timeout = 30
 
 format = """
-$directory\
-$git_branch\
-$git_state\
-$git_status\
-$docker_context\
-$java\
-$nodejs\
-$python\
-$cmd_duration\
+╭─⠇⠥⠉  $username  $hostname   $directory $git_branch$git_status\
 $line_break\
 $character"""
 
+[username]
+show_always = true
+format = "[\uf007 $user]($style)"   #  user
+style_user = "35"
+style_root = "bold red"
+
+[hostname]
+ssh_only = false
+format = "[\uf233 $hostname]($style)"   #  host
+style = "43"
+
 [directory]
-truncation_length = 4
-truncate_to_repo = true
+format = "[\uf07b $path]($style)[$read_only]($read_only_style)"   #  folder
+style = "75"
+truncation_length = 0       # full path like \w, no shortening
+truncate_to_repo = false
+home_symbol = "~"
+use_os_path_sep = false     # / instead of \
+read_only = " \uf023"
+
+# Show Windows drive paths like bash does: C:/x -> /c/x
+[directory.substitutions]
+"C:/" = "/c/"
+"D:/" = "/d/"
+"E:/" = "/e/"
+
+[git_branch]
+format = "\U000F02A2 [$branch]($style) "   # 󰊢 branch
+style = "135"
+only_attached = true        # like before: nothing in detached HEAD
 
 [git_status]
-# git status is the most expensive module in large repositories.
-# If the prompt gets slow there: disabled = true
-ahead = "⇡${count}"
-behind = "⇣${count}"
-
-[docker_context]
-only_with_files = true
-
-[cmd_duration]
-min_time = 2000
+# [+!?$] = staged, unstaged changes, untracked, stash (bold brackets, red symbols)
+format = '([\[](bold)[$staged$modified$deleted$untracked$stashed](red)[\]](bold))'
+staged = "+"
+modified = "!"
+deleted = "!"
+untracked = "?"
+stashed = '\$'
 
 [character]
-success_symbol = "[❯](bold green)"
-error_symbol = "[❯](bold red)"
+format = "$symbol   "
+success_symbol = "╰─❯"
+error_symbol = "[╰─❯](red)"   # new: red after a failed command
+vimcmd_symbol = "╰─❮"

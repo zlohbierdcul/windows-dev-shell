@@ -1,21 +1,30 @@
 # Shell und Terminal
 
-## Terminal: WezTerm
+## Terminal: Windows Terminal
 
-WezTerm ist das Hauptterminal: GPU-beschleunigt, Tabs und Splits, per Lua konfigurierbar. Es nutzt ConPTY, dadurch funktionieren native Windows-Programme (python, node, fzf) ohne `winpty`. Mit mintty, dem Standardterminal von MSYS2, wäre das nicht so.
+Windows Terminal ist das Hauptterminal. Es ist auf Windows 11 vorinstalliert, wird über den Store aktualisiert und ist das Referenzterminal für ConPTY. Native Windows-Programme (python, node, fzf) laufen darin ohne `winpty`, anders als in mintty, dem Standardterminal von MSYS2.
 
-- Config: [`config/wezterm/wezterm.lua`](../config/wezterm/wezterm.lua). WezTerm lädt sie automatisch neu, wenn sie gespeichert wird.
-- Startet direkt die MSYS2-UCRT64-bash, ohne den `msys2_shell.cmd`-Umweg über cmd.exe.
-- **Rechtsklick auf `+`** in der Tableiste öffnet das Startmenü (MSYS2, PowerShell, Docker-Distro).
-- Splits mit den WezTerm-Standards: `Ctrl+Shift+Alt+"` vertikal, `Ctrl+Shift+Alt+%` horizontal.
-- Rechnerspezifisches in `~/.wezterm.local.lua`:
-  ```lua
-  return function(config)
-    config.font_size = 13
-  end
-  ```
+- Das Profil **"MSYS2 UCRT64"** kommt als Fragment aus [`config/windows-terminal/`](../config/windows-terminal/msys2-ucrt64.json) und wird als Standardprofil gesetzt.
+- Es startet direkt die MSYS2-UCRT64-bash, ohne den `msys2_shell.cmd`-Umweg über cmd.exe.
+- Das Profil setzt nur Befehl, Startordner, Icon und Schrift (FiraCode Nerd Font). Farben, Transparenz usw. kommen aus deinen Windows-Terminal-Defaults (Einstellungen → Profile → Standardwerte). Abweichungen für dieses Profil stellst du einfach in der Windows-Terminal-Oberfläche ein; sie werden in `settings.json` gespeichert und vom Fragment nicht überschrieben.
+- Nützliche Standardkürzel:
+  - `Alt+Shift++` und `Alt+Shift+-`: Bereich teilen
+  - `Alt+Pfeil`: zwischen Bereichen wechseln
+  - `Ctrl+Shift+T`: neuer Tab
+  - `Ctrl+Shift+P`: Befehlspalette
 
-**Windows Terminal** bekommt zusätzlich das Profil "MSYS2 UCRT64". Als Standard setzt du es unter Einstellungen → Start → Standardprofil.
+### Windows Terminal oder WezTerm?
+
+Für diesen Aufbau (lokale Shell und Neovim unter Windows) reicht Windows Terminal. Eindeutige Vorteile hat WezTerm nur in diesen Fällen:
+
+| WezTerm-Vorteil | Relevant, wenn ... |
+|---|---|
+| Eingebauter Multiplexer (Sitzungen trennen und wieder verbinden, SSH-Domains) | du tmux-artig mit dauerhaften Sitzungen arbeiten willst |
+| Eine Lua-Config für Windows, macOS und Linux | du auf mehreren Betriebssystemen dasselbe Terminal willst |
+| kitty-Tastaturprotokoll | Neovim Tastenkombinationen wie `Ctrl+I` und `Tab` unterscheiden soll |
+| Mehr Kontrolle über Schrift-Fallback und Ligaturen | du sehr spezielle Schriftwünsche hast |
+
+Dagegen spricht: Die letzte stabile WezTerm-Version ist von Anfang 2024 (seitdem nur Nightlies), WezTerm braucht mehr Speicher, und es muss zusätzlich installiert und gepflegt werden. WezTerm bleibt optional: `scoop install extras/wezterm`, danach `.\install.ps1 -SkipScoop -SkipMsys2 -SkipDocker`. Dann wird [`config/wezterm/wezterm.lua`](../config/wezterm/wezterm.lua) über `WEZTERM_CONFIG_FILE` aktiviert.
 
 ## Wie die Shell gestartet wird
 
@@ -29,7 +38,15 @@ env.exe MSYSTEM=UCRT64 CHERE_INVOKING=1 MSYS2_PATH_TYPE=inherit /usr/bin/bash --
 | `CHERE_INVOKING=1` | bleibt im Startverzeichnis statt `cd ~` |
 | `MSYS2_PATH_TYPE=inherit` | übernimmt den Windows-PATH (Scoop, docker.exe, ...). Standard wäre ein minimaler PATH. |
 
-Ladereihenfolge: `/etc/profile` → `~/.bash_profile` → `~/.bashrc` → (Block) `config/bash/bashrc` → `~/.bashrc.local`
+Ladereihenfolge:
+
+```
+/etc/profile → ~/.bash_profile → ~/.bashrc
+                                  ├─ Block ganz oben: config/bash/bashrc (→ ~/.bashrc.local)
+                                  └─ alles darunter: DEINE Einstellungen, die gewinnen
+```
+
+Eigener Prompt, eigene Aliase usw. gehören also einfach **unter den Block** in `~/.bashrc`. Was du dort definierst, überschreibt die Defaults aus dem Repo. Setzt du z. B. `PROMPT_COMMAND` oder `PS1` selbst, ist dein Prompt aktiv und nicht starship.
 
 ## Was `config/bash/bashrc` einrichtet
 
@@ -42,14 +59,14 @@ Ladereihenfolge: `/etc/profile` → `~/.bash_profile` → `~/.bashrc` → (Block
   - **fzf**: `Ctrl+R` durchsucht die History, `Ctrl+T` fügt eine Datei ein, `Alt+C` wechselt in einen Ordner
 - Docker-Helfer: `docker` (ohne Pfadumschreibung), `docker-engine`, `dwsl` (siehe [05-docker.md](05-docker.md))
 
-Persönliches gehört in **`~/.bashrc.local`**, nicht ins Repo.
+Persönliches gehört **unter den Block in `~/.bashrc`** (oder in `~/.bashrc.local`), nicht ins Repo.
 
 ## Pfade zwischen MSYS2 und Windows
 
 | MSYS2 | Windows |
 |---|---|
 | `/c/Users/me/projekt` | `C:\Users\me\projekt` |
-| `~` | `C:\Users\me` (wegen `db_home: windows`) |
+| `~` | `C:\Users\me` (wegen `db_home: env ...` in `nsswitch.conf`) |
 | `/usr/bin` | `C:\msys64\usr\bin` |
 
 - Umrechnen: `cygpath -w /c/foo` → `C:\foo`, `cygpath -u 'C:\foo'` → `/c/foo`, `pwd -W` zeigt das aktuelle Verzeichnis im Windows-Format.

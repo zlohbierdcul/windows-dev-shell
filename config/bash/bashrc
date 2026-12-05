@@ -1,5 +1,7 @@
 # windows-dev-shell: shared bash configuration for MSYS2 (also works in Git Bash).
-# Loaded from the managed block in ~/.bashrc. Personal settings: ~/.bashrc.local
+# Loaded from the managed block at the TOP of ~/.bashrc. Everything below that block
+# (your own prompt, aliases, ...) runs afterwards and overrides these defaults.
+# Machine-specific settings that should not live in ~/.bashrc: ~/.bashrc.local
 #
 # Rule of thumb on Windows: every external command costs a few milliseconds
 # (process creation is slow), so this file avoids subshells and external calls
@@ -79,9 +81,27 @@ if [[ -r /usr/share/bash-completion/bash_completion ]]; then
   . /usr/share/bash-completion/bash_completion
 fi
 
-command -v starship > /dev/null 2>&1 && eval "$(starship init bash)"
 command -v zoxide > /dev/null 2>&1 && eval "$(zoxide init bash)"
 command -v fzf > /dev/null 2>&1 && eval "$(fzf --bash)"
+
+# --- Prompt: starship, unless your own config sets a prompt -------------------------
+# Decided at the first prompt, i.e. after the rest of ~/.bashrc has run. If it set
+# PS1 or replaced PROMPT_COMMAND, starship is not loaded at all (it would otherwise
+# start an extra process for every command).
+if command -v starship > /dev/null 2>&1; then
+  __devshell_default_ps1=$PS1
+  __devshell_prompt_init() {
+    PROMPT_COMMAND=${PROMPT_COMMAND/__devshell_prompt_init; /}
+    PROMPT_COMMAND=${PROMPT_COMMAND/__devshell_prompt_init/}
+    if [[ $PS1 == "$__devshell_default_ps1" ]]; then
+      eval "$(starship init bash)"
+      starship_precmd
+    fi
+    unset -f __devshell_prompt_init
+    unset __devshell_default_ps1
+  }
+  PROMPT_COMMAND="__devshell_prompt_init${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+fi
 
 # --- Local overrides --------------------------------------------------------------
 if [[ -r ~/.bashrc.local ]]; then

@@ -11,6 +11,12 @@ Scoop installiert pro Benutzer und verweigert Adminrechte. Starte eine normale P
 **Ein Schritt schlägt fehl**
 Die übrigen Schritte laufen trotzdem weiter. Am Ende steht eine Zusammenfassung. Behebe den Fehler und führe `.\install.ps1` erneut aus. Mit `-Skip*` kannst du fertige Schritte überspringen.
 
+**Scoop: "Von der Übertragungsverbindung können keine Daten gelesen werden" / "URL ... is not valid"**
+Der Download von GitHub ist abgebrochen, meist wegen Proxy oder Virenscanner. Das Skript versucht es bis zu dreimal und räumt halbe Installationen auf. Bleibt der Fehler, installierst du das Paket später einzeln nach: `scoop uninstall <app>; scoop install <app>`.
+
+**"Neovim is running" / "Der Prozess kann nicht auf die Datei zugreifen"**
+Eine vorhandene Neovim-Config ohne Git wird vor dem Verlinken ins Backup verschoben. Das geht nur, wenn kein Programm Dateien darin geöffnet hat. Schließe alle Neovim-Fenster und alle Terminals, Explorer-Fenster oder Claude-Code-Sitzungen, die in `%LOCALAPPDATA%\nvim` arbeiten, und führe das Skript erneut aus. Eine Config, die als Git-Repo vorliegt, wird nie verschoben.
+
 **Firmen-Proxy**
 Für PowerShell/Scoop: `scoop config proxy proxy.firma.de:8080`. Für MSYS2: `export http_proxy=... https_proxy=...` in `~/.bashrc.local`. Für apt in der Docker-Distro: `/etc/apt/apt.conf.d/proxy.conf`. Für dockerd (Image-Pulls): ein systemd-Drop-in mit `Environment=HTTPS_PROXY=...`.
 
@@ -19,13 +25,14 @@ Für PowerShell/Scoop: `scoop config proxy proxy.firma.de:8080`. Für MSYS2: `ex
 **Die Config wird nicht geladen (kein starship-Prompt)**
 - `cat ~/.bashrc`: Ist der Block `# >>> windows-dev-shell >>>` vorhanden?
 - `cat ~/.bash_profile`: Lädt die Datei `~/.bashrc`?
-- `echo $HOME` sollte `/c/Users/<name>` zeigen. Falls `/home/<name>`: In `C:\msys64\etc\nsswitch.conf` fehlt `db_home: windows`.
+- `echo $HOME` sollte `/c/Users/<name>` zeigen. Falls `/home/<name>`: In `C:\msys64\etc\nsswitch.conf` muss `db_home: env windows cygwin desc` stehen. `db_home: windows` allein genügt bei Domänenkonten nicht. Danach alle MSYS2-Fenster schließen, denn die Einstellung wird nur beim Start des ersten MSYS2-Prozesses gelesen.
+- In Git Bash geht alles, in MSYS2 nicht: Das ist fast immer das HOME-Problem oben. Git Bash nutzt diese Einstellung von Haus aus.
 
 **`$'\r': command not found`**
 Die Datei hat CRLF-Zeilenenden. Das Repo erzwingt LF per `.gitattributes`. Falls das Repo vorher mit `core.autocrlf=true` ausgecheckt war: `git rm --cached -r . && git reset --hard`.
 
 **Scoop-Tools werden nicht gefunden**
-Die Shell muss mit `MSYS2_PATH_TYPE=inherit` gestartet werden (WezTerm-Config / WT-Profil). Prüfen mit `echo $PATH | tr ':' '\n' | grep scoop`.
+Die Shell muss mit `MSYS2_PATH_TYPE=inherit` gestartet werden (Windows-Terminal-Profil "MSYS2 UCRT64"). Prüfen mit `echo $PATH | tr ':' '\n' | grep scoop`.
 
 **Falsches `find`/`sort` (Windows-Version)**
 Das passiert, wenn `/usr/bin` nicht vorne im PATH steht. Prüfen mit `type -a find`.

@@ -1,5 +1,6 @@
--- windows-dev-shell: WezTerm configuration.
--- Loaded via the user environment variable WEZTERM_CONFIG_FILE (set by install.ps1).
+-- windows-dev-shell: OPTIONAL WezTerm configuration (the default terminal is Windows Terminal).
+-- Loaded via the user environment variable WEZTERM_CONFIG_FILE, which install.ps1
+-- sets only when WezTerm is installed (scoop install extras/wezterm).
 -- Changes here apply immediately (WezTerm reloads its config automatically).
 
 local wezterm = require('wezterm')
@@ -31,7 +32,7 @@ config.launch_menu = {
   { label = 'Docker distro (WSL)', args = { 'wsl.exe', '-d', docker_distro } },
 }
 
-config.font = wezterm.font_with_fallback({ 'JetBrainsMono Nerd Font', 'Cascadia Mono', 'Consolas' })
+config.font = wezterm.font_with_fallback({ 'FiraCode Nerd Font', 'Cascadia Mono', 'Consolas' })
 config.font_size = 11.0
 config.color_scheme = 'Tokyo Night'
 config.use_fancy_tab_bar = false

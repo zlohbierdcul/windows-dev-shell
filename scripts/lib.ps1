@@ -94,7 +94,12 @@ function Backup-Path([string]$Path) {
     $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
     if (-not $item) { return }
     $newName = '{0}.bak-{1}' -f $item.Name, (Get-Date -Format 'yyyyMMdd-HHmmss')
-    Rename-Item -LiteralPath $Path -NewName $newName
+    try {
+        Rename-Item -LiteralPath $Path -NewName $newName
+    } catch {
+        throw ("Cannot move $Path to a backup: $($_.Exception.Message) " +
+            'Close programs that use it (editor, terminal or Explorer window in that folder) and run the script again.')
+    }
     Write-Note "Existing $Path moved to $newName" Yellow
 }
 
@@ -109,11 +114,21 @@ function Get-ManagedBlockPattern {
 
 # Inserts or replaces a marked block in a text file (LF line endings, UTF-8 without BOM).
 # Everything outside the markers is left untouched.
-function Set-ManagedBlock([string]$File, [string[]]$Lines) {
+# -Position Top moves the block to the beginning of the file, so that the user's own
+# settings below it are applied afterwards and win.
+function Set-ManagedBlock {
+    param(
+        [string]$File,
+        [string[]]$Lines,
+        [ValidateSet('Top', 'Bottom')][string]$Position = 'Bottom'
+    )
     $content = Read-TextLf $File
     $block = (@($script:BlockBegin) + $Lines + @($script:BlockEnd)) -join "`n"
     $pattern = Get-ManagedBlockPattern
-    if ($content -match $pattern) {
+    if ($Position -eq 'Top') {
+        $rest = ([regex]::Replace($content, $pattern, "`n")).Trim("`n")
+        $content = if ($rest) { "$block`n`n$rest`n" } else { "$block`n" }
+    } elseif ($content -match $pattern) {
         $content = [regex]::Replace($content, $pattern, { param($m) "`n$block`n" })
     } else {
         if ($content -and -not $content.EndsWith("`n")) { $content += "`n" }

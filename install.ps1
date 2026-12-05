@@ -3,9 +3,9 @@
     Installs the windows-dev-shell environment.
 
 .DESCRIPTION
-    1. Scoop + native CLI tools (packages\scoop.txt): neovim, ripgrep, fd, fzf, WezTerm, docker CLI, ...
+    1. Scoop + native CLI tools (packages\scoop.txt): neovim, ripgrep, fd, fzf, docker CLI, ...
     2. MSYS2 (UCRT64) + packages (packages\msys2.txt), HOME = Windows profile
-    3. Shared config: bash, Neovim, WezTerm, Windows Terminal profile (config\)
+    3. Shared config: bash, Neovim, Windows Terminal profile as default (config\)
     4. Docker Engine in a dedicated WSL2 distro, reachable by the native docker.exe
 
     Idempotent: run it again after 'git pull' or on a new machine.
@@ -83,7 +83,7 @@ $allOk = Write-StepSummary
 Write-Host ''
 Write-Host 'Next steps:' -ForegroundColor Cyan
 Write-Host '  1. Close all terminals so the new environment variables apply.'
-Write-Host '  2. Start WezTerm (or the "MSYS2 UCRT64" profile in Windows Terminal).'
+Write-Host '  2. Open Windows Terminal - "MSYS2 UCRT64" is the default profile.'
 Write-Host '  3. Check: docker version ; nvim --version ; echo $MSYSTEM'
 Write-Host '  Details and troubleshooting: docs\'
 

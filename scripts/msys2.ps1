@@ -21,22 +21,27 @@ function Invoke-Msys2 {
     }
 }
 
-# MSYS2 uses C:\msys64\home\<user> by default. 'db_home: windows' makes HOME the
-# Windows profile (C:\Users\<user>), so ~/.gitconfig, ~/.ssh, ~/.bashrc are shared
-# with Git for Windows and native tools.
+# MSYS2 uses C:\msys64\home\<user> by default. This makes HOME the Windows profile
+# (C:\Users\<user>), so ~/.gitconfig, ~/.ssh, ~/.bashrc are shared with Git for
+# Windows and native tools. Same setting as Git for Windows:
+#   env     -> %USERPROFILE% (works for local AND domain accounts)
+#   windows -> home directory from the user database; for domain accounts without
+#              an AD homeDirectory this is empty, so 'windows' alone is not enough
+$script:Msys2DbHome = 'db_home: env windows cygwin desc'
+
 function Set-Msys2HomeToWindowsProfile([string]$Root) {
     $file = Join-Path $Root 'etc\nsswitch.conf'
     if (-not (Test-Path -LiteralPath $file)) { throw "$file not found" }
     $text = Read-TextLf $file
-    if ($text -match '(?m)^db_home:\s*windows\s*$') {
+    if ($text -match ('(?m)^' + [regex]::Escape($script:Msys2DbHome) + '\s*$')) {
         Write-Note 'MSYS2 HOME already points to the Windows profile'
         return
     }
-    Copy-Item -LiteralPath $file -Destination "$file.orig" -Force
-    $new = [regex]::Replace($text, '(?m)^db_home:.*$', 'db_home: windows')
-    if ($new -eq $text) { $new = $text.TrimEnd("`n") + "`ndb_home: windows`n" }
+    if (-not (Test-Path -LiteralPath "$file.orig")) { Copy-Item -LiteralPath $file -Destination "$file.orig" }
+    $new = [regex]::Replace($text, '(?m)^db_home:.*$', $script:Msys2DbHome)
+    if ($new -eq $text) { $new = $text.TrimEnd("`n") + "`n$($script:Msys2DbHome)`n" }
     [IO.File]::WriteAllText($file, $new, $script:Utf8NoBom)
-    Write-Note "Set 'db_home: windows' in $file (original saved as nsswitch.conf.orig)"
+    Write-Note "Set '$($script:Msys2DbHome)' in $file (original saved as nsswitch.conf.orig)"
 }
 
 function Install-Msys2([string]$Root, [string]$ListFile) {

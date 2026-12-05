@@ -24,9 +24,10 @@ starship             # prompt
 jq
 7zip
 
-# Terminal and font
-extras/wezterm
-nerd-fonts/JetBrainsMono-NF
+# Font with icons for prompt, eza and Neovim (Windows Terminal profile uses it).
+# Terminal: Windows Terminal (preinstalled on Windows 11). WezTerm is optional:
+# "scoop install extras/wezterm", then run install.ps1 again (docs/03-shell-und-terminal.md).
+nerd-fonts/FiraCode-NF
 
 # Docker CLI (the engine runs in a WSL2 distro, see docs/05-docker.md).
 # docker-compose and docker-buildx register themselves in ~/.docker/cli-plugins.

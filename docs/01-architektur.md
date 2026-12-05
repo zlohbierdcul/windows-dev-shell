@@ -21,7 +21,7 @@ Umgekehrt ist es genauso: Projekte im WSL-Dateisystem sind für Windows-Programm
 ```
 ┌──────────────────────── Windows ─────────────────────────┐
 │                                                          │
-│  WezTerm ──► MSYS2 bash (UCRT64)                         │
+│  Windows Terminal ──► MSYS2 bash (UCRT64)                │
 │               ├─ coreutils, sed, awk, make, gcc (pacman) │
 │               ├─ nvim, rg, fd, fzf, git ... (native .exe) │
 │               └─ docker.exe ──TLS──┐                     │
@@ -54,7 +54,7 @@ Damit gewinnt z. B. MSYS2-`find` gegen das gleichnamige `find.exe` von Windows.
 
 ### Gemeinsames HOME
 
-`db_home: windows` in `C:\msys64\etc\nsswitch.conf` setzt HOME auf `C:\Users\<name>`. `~/.gitconfig`, `~/.ssh`, `~/.bashrc` und `~/.docker` sind dadurch dieselben Dateien wie für Git for Windows, PowerShell und native Tools. Es gibt nur eine Konfiguration.
+`db_home: env windows cygwin desc` in `C:\msys64\etc\nsswitch.conf` setzt HOME auf `C:\Users\<name>`. Das ist dieselbe Einstellung wie bei Git for Windows. `env` nimmt das Windows-Profil (`%USERPROFILE%`). `windows` allein reicht bei Domänenkonten nicht, denn ohne im AD hinterlegtes Home-Verzeichnis fällt MSYS2 dann auf `/home/<name>` zurück. `~/.gitconfig`, `~/.ssh`, `~/.bashrc` und `~/.docker` sind dadurch dieselben Dateien wie für Git for Windows, PowerShell und native Tools. Es gibt nur eine Konfiguration.
 
 ### Docker: Engine in WSL2, CLI nativ
 

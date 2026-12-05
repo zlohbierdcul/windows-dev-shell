@@ -7,7 +7,7 @@ Eine möglichst Unix-nahe Entwicklungsumgebung auf Windows, **ohne** die Projekt
 | Shell | **MSYS2 (UCRT64)** mit bash, coreutils, pacman und gcc. HOME ist das Windows-Profil. |
 | CLI-Tools | Native Windows-Builds per **Scoop**: ripgrep, fd, fzf, eza, bat, zoxide, delta, lazygit, starship |
 | Editor | **Neovim** nativ für Windows, mit tree-sitter-CLI und Node für LSP-Server |
-| Terminal | **WezTerm** (Hauptterminal). Zusätzlich gibt es ein Profil für Windows Terminal. |
+| Terminal | **Windows Terminal** mit dem Profil "MSYS2 UCRT64" als Standard. WezTerm ist optional. |
 | Docker | **Docker Engine in einer eigenen WSL2-Distro**. `docker.exe` läuft nativ unter Windows und ist per TLS auf `127.0.0.1:2376` verbunden. |
 
 Warum dieser Aufbau und nicht WSL2 für alles? Das steht in [docs/01-architektur.md](docs/01-architektur.md).
@@ -23,7 +23,7 @@ cd $HOME\windows-dev-shell
 .\install.ps1
 ```
 
-Danach alle Terminals schließen und **WezTerm** starten. Ohne git auf dem Rechner holst du das Repo als ZIP oder installierst git vorher mit `winget install --id Git.Git`.
+Danach alle Terminals schließen und **Windows Terminal** öffnen. Es startet direkt mit MSYS2. Ohne git auf dem Rechner holst du das Repo als ZIP oder installierst git vorher mit `winget install --id Git.Git`.
 
 Ohne WSL2 läuft alles außer Docker durch. Für Docker richtest du WSL einmalig als Administrator ein (`wsl --install --no-distribution`), startest neu und führst `.\install.ps1` noch einmal aus.
 
@@ -43,10 +43,10 @@ Ohne WSL2 läuft alles außer Docker durch. Für Docker richtest du WSL einmalig
 install.ps1 / update.ps1 / uninstall.ps1   Einstiegspunkte
 packages/scoop.txt                          native Windows-Tools (Scoop)
 packages/msys2.txt                          MSYS2-Pakete (pacman)
-config/bash/bashrc                          gemeinsame bash-Config (aus ~/.bashrc geladen)
+config/bash/bashrc                          gemeinsame bash-Config (oben in ~/.bashrc geladen)
 config/nvim/                                Neovim-Starter-Config (Junction nach %LOCALAPPDATA%\nvim)
-config/wezterm/wezterm.lua                  WezTerm (über WEZTERM_CONFIG_FILE)
-config/windows-terminal/                    Profil-Fragment für Windows Terminal
+config/windows-terminal/                    Profil "MSYS2 UCRT64" für Windows Terminal
+config/wezterm/wezterm.lua                  optional: WezTerm (über WEZTERM_CONFIG_FILE)
 config/starship/, config/ripgrep/           Prompt, ripgrep-Defaults
 scripts/                                    Installationslogik (PowerShell) und Docker-Setup (bash)
 docs/                                       Dokumentation

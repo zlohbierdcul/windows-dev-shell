@@ -26,7 +26,7 @@ Das Skript läuft als **normaler Benutzer**. Schritte, die Adminrechte brauchen 
 ### 2. MSYS2 (`packages/msys2.txt`)
 
 - Installiert MSYS2 per `winget install MSYS2.MSYS2` nach `C:\msys64`. Andere Pfade sind möglich (`-Msys2Root`), dann musst du MSYS2 dort vorher selbst installieren.
-- Setzt `db_home: windows` in `etc\nsswitch.conf`. Das Original wird als `nsswitch.conf.orig` gesichert.
+- Setzt `db_home: env windows cygwin desc` in `etc\nsswitch.conf`, damit HOME = Windows-Profil ist. Das Original wird als `nsswitch.conf.orig` gesichert.
 - Aktualisiert MSYS2 mit `pacman -Syuu` in zwei Durchläufen: Der erste aktualisiert den Kern und beendet sich, der zweite den Rest.
 - Installiert die Paketliste mit `pacman -S --needed`.
 
@@ -36,11 +36,11 @@ Es wird nichts kopiert. Alles zeigt in das Repo, deshalb genügt später ein `gi
 
 | Ziel | Mechanismus |
 |---|---|
-| `~/.bashrc` | Markierter Block (`# >>> windows-dev-shell >>>`) lädt `config/bash/bashrc`. Der Rest der Datei bleibt unangetastet. |
+| `~/.bashrc` | Markierter Block (`# >>> windows-dev-shell >>>`) **ganz oben** lädt `config/bash/bashrc`. Der Rest der Datei bleibt unangetastet und wird danach ausgeführt, deine eigenen Einstellungen (Prompt, Aliase) gewinnen also. |
 | `~/.bash_profile` | Block, der `~/.bashrc` lädt. Wird nur angelegt, wenn die Datei das nicht schon tut. |
-| `%LOCALAPPDATA%\nvim` | Junction auf `config/nvim`, oder `git clone` von `-NvimConfigRepo`. Eine vorhandene Config wird nach `nvim.bak-<Zeitstempel>` verschoben. |
-| WezTerm | Benutzervariable `WEZTERM_CONFIG_FILE` zeigt auf `config/wezterm/wezterm.lua` |
-| Windows Terminal | Profil-Fragment in `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\windows-dev-shell\` |
+| `%LOCALAPPDATA%\nvim` | Eine vorhandene Config als Git-Repo bleibt unangetastet. Sonst `git clone` von `-NvimConfigRepo` oder Junction auf `config/nvim`. Eine vorhandene Config ohne Git wird vorher nach `nvim.bak-<Zeitstempel>` verschoben. |
+| Windows Terminal | Profil-Fragment in `%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\windows-dev-shell\`. In `settings.json` wird nur `defaultProfile` auf dieses Profil gesetzt, vorher wird eine Sicherung `settings.json.bak-<Zeitstempel>` angelegt. |
+| WezTerm (optional) | Nur wenn installiert: Benutzervariable `WEZTERM_CONFIG_FILE` zeigt auf `config/wezterm/wezterm.lua` |
 | Variablen | `DEVSHELL_MSYS2_ROOT`, `DEVSHELL_DOCKER_DISTRO` |
 
 > **Wichtig:** Das Repo ist nach der Installation verlinkt. Wenn du es verschiebst, führe `.\install.ps1 -SkipScoop -SkipMsys2 -SkipDocker` neu aus.
@@ -70,7 +70,7 @@ Siehe [05-docker.md](05-docker.md) für die Details. Kurz:
 
 1. Das Repo auf einen eigenen Git-Server legen (GitLab, GitHub, Azure DevOps).
 2. Auf dem neuen Rechner: Execution Policy setzen, klonen, `.\install.ps1` ausführen.
-3. Rechnerspezifisches gehört **nicht** ins Repo, sondern in `~/.bashrc.local` bzw. `~/.wezterm.local.lua`.
+3. Rechnerspezifisches gehört **nicht** ins Repo, sondern unter den Block in `~/.bashrc` oder in `~/.bashrc.local`.
 
 ## Neben einer bestehenden Git-Bash-Installation
 
@@ -91,5 +91,5 @@ Bewusst **nicht** automatisch entfernt:
 |---|---|
 | Scoop-Apps | `scoop uninstall <app>`, oder komplett: `scoop uninstall scoop` |
 | MSYS2 | Apps & Features → MSYS2, oder `winget uninstall MSYS2.MSYS2` |
-| `db_home: windows` | Aus `C:\msys64\etc\nsswitch.conf.orig` zurückkopieren |
+| `db_home` in `nsswitch.conf` | Aus `C:\msys64\etc\nsswitch.conf.orig` zurückkopieren |
 | Backups | `~\.bashrc`-Inhalt bleibt erhalten. `%LOCALAPPDATA%\nvim.bak-*` nach Bedarf zurückbenennen. |
