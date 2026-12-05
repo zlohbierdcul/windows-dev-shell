@@ -60,6 +60,19 @@ Deine Aliase und dein Prompt sind **im Repo** (`config/bash/bashrc`, `config/sta
   - **fzf**: `Ctrl+R` durchsucht die History, `Ctrl+T` fügt eine Datei ein, `Alt+C` wechselt in einen Ordner
 - Docker-Helfer: `docker` (ohne Pfadumschreibung), `docker-engine`, `dwsl` (siehe [05-docker.md](05-docker.md))
 
+### Optional: Projekt-Sprung `p` (`config/bash/projects.bash`)
+
+Wird nur auf Rechnern geladen, auf denen der Projektordner `$PROJECTS_ROOT` existiert (Standard `/c/configuration-ide`). Auf allen anderen gibt es den Befehl `p` nicht.
+
+| Eingabe | Wirkung |
+|---|---|
+| `p Miele_LTS14` | springt nach `$PROJECTS_ROOT/Miele_LTS14/git`, ohne `git/` in den Projektordner |
+| `p lts14` | ein Namensteil genügt, wenn er nur auf ein Projekt passt |
+| `p` / `p miele` | fzf-Auswahl (bei mehreren Treffern vorgefiltert) |
+| `p mie<Tab>` | ergänzt Projektnamen |
+
+Anderer Projektordner auf einem Rechner: `PROJECTS_ROOT=/d/projekte` in `~/.bashrc.local`.
+
 Was auf allen Rechnern gelten soll: in `config/bash/bashrc` ändern und committen. Was nur für einen Rechner gilt: unter den Block in `~/.bashrc` oder in `~/.bashrc.local`.
 
 ## Pfade zwischen MSYS2 und Windows
