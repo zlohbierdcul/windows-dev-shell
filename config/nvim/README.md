@@ -49,6 +49,7 @@ der andere Rechner dieselben Versionen bekommt.
 | `lua/plugins/lsp.lua` | Language Server und Autovervollständigung |
 | `lua/plugins/ui.lua` | Suche, Terminal, Tabs, Statusleiste, Startseite |
 | `lua/plugins/git.lua` | Diff-Ansicht (Branches/Commits vergleichen) |
+| `lua/plugins/markdown.lua` | Markdown formatiert anzeigen und Browser-Vorschau |
 | `lua/plugins/debug.lua` | Debugger (Python, JavaScript/TypeScript) |
 | `lua/plugins/colorschemes.lua` | Themes (`Leertaste f t` zum Wechseln) |
 | `lazy-lock.json` | Genaue Plugin-Versionen |

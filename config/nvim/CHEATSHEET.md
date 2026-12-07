@@ -47,6 +47,9 @@ Tippen → Popup erscheint. `Tab`/`Enter` übernehmen, Pfeile oder `Ctrl+N/P` w�
 - Language Server: `:Mason` → Server suchen → `i` (wird danach automatisch aktiv)
 - Syntax-Highlighting: installiert sich beim Öffnen einer Datei automatisch
 
+## Markdown
+`<leader>um` formatierte Darstellung im Editor an/aus (Cursorzeile zeigt Rohtext) · `<leader>mp` Live-Vorschau im Browser (mit Bildern und Mermaid)
+
 ## Git
 `]h` / `[h` nächste/vorherige Änderung · `<leader>hp` Vorschau · `<leader>hr` verwerfen
 `<leader>hs` stagen · `<leader>hb` Blame · `<leader>hB` Inline-Blame (GitLens) · `<leader>gs` Status

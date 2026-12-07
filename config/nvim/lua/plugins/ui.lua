@@ -119,6 +119,7 @@ return {
         { "<leader>f", group = "Finden" },
         { "<leader>g", group = "Git" },
         { "<leader>h", group = "Git Hunks" },
+        { "<leader>m", group = "Markdown" },
         { "<leader>q", group = "Beenden" },
         { "<leader>s", group = "Suchen" },
         { "<leader>u", group = "Umschalten" },
